@@ -35,14 +35,26 @@ export function closeRing(points: Point[]): Point[] {
 }
 
 export function normalizeGeometry(geometry: PolygonGeometry): PolygonGeometry {
-  const raw = geometry?.coordinates?.[0] ?? [];
-  const ring = closeRing(dedupeConsecutive(openRing(raw)));
-  return { type: 'Polygon', coordinates: [ring] };
+  const rawRings = geometry?.coordinates ?? [];
+  const rings = rawRings
+    .map((ring) => closeRing(dedupeConsecutive(openRing(ring ?? []))))
+    .filter((ring) => ring.length >= 4);
+  return {
+    type: 'Polygon',
+    coordinates: rings.length > 0 ? rings : [[]],
+  };
 }
 
 export function isValidGeometry(geometry: PolygonGeometry | null | undefined): boolean {
-  const ring = openRing(geometry?.coordinates?.[0] ?? []);
-  return ring.length >= 3 && ring.every((point) => Number.isFinite(point[0]) && Number.isFinite(point[1]));
+  const rings = geometry?.coordinates ?? [];
+  if (rings.length === 0) return false;
+  return rings.every((ring) => {
+    const open = openRing(ring ?? []);
+    return (
+      open.length >= 3 &&
+      open.every((point) => Number.isFinite(point[0]) && Number.isFinite(point[1]))
+    );
+  });
 }
 
 export function boundsOfPoints(points: Point[]): Bounds | null {
@@ -107,7 +119,12 @@ export function pointInRing(point: Point, ringInput: Point[]): boolean {
 }
 
 export function pointInProvince(point: Point, province: AtlasProvince): boolean {
-  return pointInRing(point, province.geometry.coordinates[0] ?? []);
+  const rings = province.geometry.coordinates;
+  if (!pointInRing(point, rings[0] ?? [])) return false;
+  for (let index = 1; index < rings.length; index += 1) {
+    if (pointInRing(point, rings[index] ?? [])) return false;
+  }
+  return true;
 }
 
 export function ringCentroid(ringInput: Point[]): Point {

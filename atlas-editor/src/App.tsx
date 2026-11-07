@@ -439,14 +439,14 @@ export default function App() {
     const offset = 0.35;
     const geometry: PolygonGeometry = {
       type: 'Polygon',
-      coordinates: [
+      coordinates: selectedProvince.geometry.coordinates.map((ring) =>
         closeRing(
-          (selectedProvince.geometry.coordinates[0] ?? []).map(([lon, lat]) => [
+          ring.map(([lon, lat]) => [
             Math.max(-180, Math.min(180, lon + offset)),
             Math.max(-90, Math.min(90, lat - offset)),
           ]),
         ),
-      ],
+      ),
     };
     const duplicate: AtlasProvince = {
       ...selectedProvince,

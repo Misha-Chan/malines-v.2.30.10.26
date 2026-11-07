@@ -171,15 +171,21 @@ function extractPolygonParts(geometry: unknown): { parts: Point[][][]; holes: bo
 }
 
 function normalizeRawGeometry(part: Point[][]): PolygonGeometry | null {
-  const outer = part?.[0];
-  if (!Array.isArray(outer)) return null;
-  const points = outer
-    .filter((point) => Array.isArray(point) && point.length >= 2)
-    .map((point) => [asNumber(point[0]), asNumber(point[1])] as Point)
-    .filter((point) => Number.isFinite(point[0]) && Number.isFinite(point[1]));
+  if (!Array.isArray(part) || part.length === 0) return null;
+  const rings: Point[][] = [];
+  for (const inputRing of part) {
+    if (!Array.isArray(inputRing)) continue;
+    const points = inputRing
+      .filter((point) => Array.isArray(point) && point.length >= 2)
+      .map((point) => [asNumber(point[0]), asNumber(point[1])] as Point)
+      .filter((point) => Number.isFinite(point[0]) && Number.isFinite(point[1]));
+    if (points.length < 3) continue;
+    rings.push(closeRing(points));
+  }
+  if (rings.length === 0) return null;
   const geometry: PolygonGeometry = {
     type: 'Polygon',
-    coordinates: [closeRing(points)],
+    coordinates: rings,
   };
   if (!isValidGeometry(geometry)) return null;
   return normalizeGeometry(geometry);
@@ -209,9 +215,6 @@ function provinceFromRaw(
   if (extracted.parts.length === 0) {
     warnings.push(`تم تجاهل عنصر رقم ${index + 1}: لا توجد هندسة Polygon صالحة.`);
     return [];
-  }
-  if (extracted.holes) {
-    warnings.push(`العنصر رقم ${index + 1}: تم تجاهل الفتحات الداخلية والاحتفاظ بالحلقة الخارجية فقط.`);
   }
 
   const baseId = asString(raw.id ?? raw.province_id ?? raw.provinceId ?? `p_import_${index + 1}`);

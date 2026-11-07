@@ -472,7 +472,9 @@ export function PropertiesPanel({
                   ...item,
                   geometry: {
                     type: 'Polygon',
-                    coordinates: [closeRing(item.geometry.coordinates[0] ?? [])],
+                    coordinates: item.geometry.coordinates.map((ring, index) =>
+                      index === 0 ? closeRing(ring) : ring,
+                    ),
                   },
                 }),
                 'commit',

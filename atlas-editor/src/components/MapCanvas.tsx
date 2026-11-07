@@ -323,15 +323,18 @@ export function MapCanvas({
     };
 
     const drawProvincePath = (province: AtlasProvince): Path2D | null => {
-      const ring = province.geometry.coordinates[0] ?? [];
-      if (ring.length < 3) return null;
+      const rings = province.geometry.coordinates;
+      if (!rings.length || (rings[0]?.length ?? 0) < 3) return null;
       const path = new Path2D();
-      ring.forEach((point, index) => {
-        const [x, y] = toScreen(point[0], point[1]);
-        if (index === 0) path.moveTo(x, y);
-        else path.lineTo(x, y);
-      });
-      path.closePath();
+      for (const ring of rings) {
+        if (ring.length < 3) continue;
+        ring.forEach((point, index) => {
+          const [x, y] = toScreen(point[0], point[1]);
+          if (index === 0) path.moveTo(x, y);
+          else path.lineTo(x, y);
+        });
+        path.closePath();
+      }
       return path;
     };
 
@@ -351,7 +354,7 @@ export function MapCanvas({
         const path = drawProvincePath(province);
         if (!path) continue;
         ctx.fillStyle = '#0b1a2b';
-        ctx.fill(path);
+        ctx.fill(path, 'evenodd');
         ctx.strokeStyle = '#1f3b57';
         ctx.lineWidth = Math.max(0.6, Math.min(1.2, view.scale / 30));
         ctx.stroke(path);
@@ -377,12 +380,12 @@ export function MapCanvas({
       ctx.save();
       ctx.fillStyle = ownerColor(project, province.owner_id);
       ctx.globalAlpha = isSelected ? 0.88 : 0.6;
-      ctx.fill(path);
+      ctx.fill(path, 'evenodd');
       ctx.restore();
       if (isSelected) {
         ctx.save();
         ctx.fillStyle = 'rgba(192,57,43,0.22)';
-        ctx.fill(path);
+        ctx.fill(path, 'evenodd');
         ctx.strokeStyle = MALINES_RED;
         ctx.lineWidth = 2.4;
         ctx.stroke(path);
@@ -668,14 +671,15 @@ export function MapCanvas({
       } else if (drag.type === 'vertex' && drag.provinceId && drag.vertexIndex !== undefined) {
         const province = project.provinces.find((item) => item.id === drag.provinceId);
         if (province) {
-          const ring = [...(province.geometry.coordinates[0] ?? [])];
+          const coordinates = province.geometry.coordinates.map((ring) => [...ring]);
+          const ring = coordinates[0] ?? [];
           if (ring.length >= 4) {
             const index = Math.min(drag.vertexIndex, ring.length - 2);
             ring[index] = [world[0], world[1]];
             if (index === 0) ring[ring.length - 1] = [world[0], world[1]];
             onUpdateGeometry(province.id, {
               type: 'Polygon',
-              coordinates: [ring],
+              coordinates,
             });
           }
         }
@@ -744,13 +748,14 @@ export function MapCanvas({
       }
       if (bestDistance <= 8 && bestIndex >= 0) {
         const world = screenToWorld(screenX, screenY, viewportRef.current);
-        const ringWithNew = [...(selectedProvince.geometry.coordinates[0] ?? [])];
+        const coordinates = selectedProvince.geometry.coordinates.map((ring) => [...ring]);
+        const ringWithNew = coordinates[0] ?? [];
         const insertAt = Math.min(bestIndex + 1, ringWithNew.length - 1);
         ringWithNew.splice(insertAt, 0, [world[0], world[1]]);
         onBeginEdit();
         onUpdateGeometry(selectedProvince.id, {
           type: 'Polygon',
-          coordinates: [ringWithNew],
+          coordinates,
         });
         onEndEdit();
       }
@@ -771,13 +776,14 @@ export function MapCanvas({
     for (let index = 0; index < unique.length; index += 1) {
       const [x, y] = worldToScreen(unique[index][0], unique[index][1], viewportRef.current);
       if (Math.hypot(x - screenX, y - screenY) <= 9) {
-        const nextRing = [...ring];
+        const coordinates = selectedProvince.geometry.coordinates.map((item) => [...item]);
+        const nextRing = coordinates[0] ?? [];
         nextRing.splice(index, 1);
         if (index === 0) nextRing[nextRing.length - 1] = [nextRing[0][0], nextRing[0][1]];
         onBeginEdit();
         onUpdateGeometry(selectedProvince.id, {
           type: 'Polygon',
-          coordinates: [nextRing],
+          coordinates,
         });
         onEndEdit();
         return;
