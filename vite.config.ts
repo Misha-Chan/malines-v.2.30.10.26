@@ -1,5 +1,8 @@
 import { defineConfig } from 'vite';
 
+const rootHtml = decodeURIComponent(new URL('./index.html', import.meta.url).pathname);
+const qzumHtml = decodeURIComponent(new URL('./qzum.html', import.meta.url).pathname);
+
 export default defineConfig({
   base: './',
   server: {
@@ -10,5 +13,11 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     chunkSizeWarningLimit: 800,
+    rollupOptions: {
+      input: {
+        main: rootHtml,
+        qzum: qzumHtml,
+      },
+    },
   },
 });
