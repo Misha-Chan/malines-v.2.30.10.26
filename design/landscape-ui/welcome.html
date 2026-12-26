@@ -61,7 +61,7 @@
             <div class="rule reveal" style="--d:.32s" aria-hidden="true"><i></i></div>
 
             <div class="auth-actions reveal" style="--d:.42s" role="group" aria-label="Account">
-              <button class="btn btn-primary" id="createBtn" type="button" data-toast="Create Account · sign-up screen comes next">
+              <button class="btn btn-primary" id="createBtn" type="button" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="10" cy="8" r="3.2"/>
                   <path d="M3.5 19.5c.6-3.5 3-5.5 6.5-5.5 1.4 0 2.6.3 3.6.9"/>
@@ -69,7 +69,7 @@
                 </svg>
                 <span>Create Account</span>
               </button>
-              <button class="btn btn-ghost" id="loginBtn" type="button" data-toast="Log In · sign-in screen comes next">
+              <button class="btn btn-ghost" id="loginBtn" type="button" aria-haspopup="dialog">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d="M14.5 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3.5"/>
                   <path d="M3.5 12h11M10.5 8l4 4-4 4"/>
@@ -78,7 +78,7 @@
               </button>
             </div>
 
-            <p class="auth-note reveal" style="--d:.52s">An account keeps your campaigns and saves in one place.</p>
+            <p class="auth-note reveal" id="authNote" style="--d:.52s">An account keeps your campaigns and saves in one place.</p>
           </div>
 
           <footer class="home-foot">
@@ -87,6 +87,71 @@
             <span class="foot-version">Version <bdi dir="ltr">0.1.0</bdi> · Prototype</span>
           </footer>
         </main>
+
+        <!-- ===== Account / registration ===== -->
+        <section class="auth" id="auth" hidden aria-labelledby="authTitle">
+          <div class="auth-panel">
+            <div class="auth-top">
+              <button class="auth-back" id="authBack" type="button" aria-label="Back to welcome">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 6l-6 6 6 6"/>
+                </svg>
+                <span>Back</span>
+              </button>
+              <div class="auth-tabs" role="tablist" aria-label="Account mode">
+                <button class="auth-tab is-active" id="authTabCreate" type="button" role="tab" aria-selected="true" aria-controls="authForm" data-auth-mode="create">Create Account</button>
+                <button class="auth-tab" id="authTabLogin" type="button" role="tab" aria-selected="false" aria-controls="authForm" data-auth-mode="login">Log In</button>
+              </div>
+            </div>
+
+            <div class="auth-head">
+              <div class="mln-kicker">Royal Account <i></i> <span id="authKicker">New Enrollment</span></div>
+              <h2 class="auth-title" id="authTitle">Create Account</h2>
+              <p class="auth-sub" id="authSub">Register your name and email to open a campaign in this browser.</p>
+            </div>
+
+            <form class="auth-form" id="authForm" novalidate autocomplete="on">
+              <div class="auth-grid">
+                <label class="auth-field" data-field="name" for="authName">
+                  <span class="auth-label">Full name</span>
+                  <input id="authName" name="name" type="text" maxlength="40" autocomplete="name" placeholder="Khalid Al-Saud" aria-describedby="authMsg" />
+                </label>
+                <label class="auth-field" data-field="email" for="authEmail">
+                  <span class="auth-label">Email</span>
+                  <input id="authEmail" name="email" type="email" maxlength="80" autocomplete="email" inputmode="email" placeholder="name@example.com" aria-describedby="authMsg" />
+                </label>
+                <label class="auth-field" data-field="password" for="authPassword">
+                  <span class="auth-label">Password</span>
+                  <input id="authPassword" name="password" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="At least 6 characters" aria-describedby="authMsg" />
+                </label>
+                <label class="auth-field" data-field="confirm" for="authConfirm">
+                  <span class="auth-label">Confirm password</span>
+                  <input id="authConfirm" name="confirm" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Repeat your password" aria-describedby="authMsg" />
+                </label>
+              </div>
+
+              <div class="auth-actions">
+                <p class="auth-msg" id="authMsg" role="alert" aria-live="assertive"></p>
+                <button class="btn btn-primary auth-submit" id="authSubmit" type="submit">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="10" cy="8" r="3.2"/>
+                    <path d="M3.5 19.5c.6-3.5 3-5.5 6.5-5.5 1.4 0 2.6.3 3.6.9"/>
+                    <path d="M18.5 8.5v6M15.5 11.5h6"/>
+                  </svg>
+                  <span id="authSubmitLabel">Create Account</span>
+                </button>
+              </div>
+            </form>
+
+            <div class="auth-foot">
+              <span class="auth-switch-wrap">
+                <span id="authSwitchText">Already have an account?</span>
+                <button class="auth-switch" id="authSwitch" type="button">Log In</button>
+              </span>
+              <span class="auth-local" id="authLocal">Local simulation · saved in this browser</span>
+            </div>
+          </div>
+        </section>
 
         <!-- ===== Toast ===== -->
         <div class="toast" id="toast" role="status" aria-live="polite"></div>

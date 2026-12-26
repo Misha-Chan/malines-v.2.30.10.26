@@ -13,6 +13,7 @@
   const ROOT = new URL('.', scriptEl ? scriptEl.src : location.href);
   const params = new URLSearchParams(location.search);
   const KEY = 'malines.play.v1';
+  const ACCOUNTS_KEY = 'malines.accounts.v1';
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
@@ -91,7 +92,7 @@
   function defaultStore() {
     return {
       started: false,
-      profile: { created: false, name: 'King Saud' },
+      profile: { created: false, signedIn: false, name: 'King Saud', email: '', id: '', createdAt: '' },
       visited: [],
       last: null,
       claimed: [],
@@ -111,7 +112,8 @@
   function normalizeStore(raw) {
     const base = defaultStore();
     const s = Object.assign(base, raw && typeof raw === 'object' ? raw : {});
-    s.profile = Object.assign({ created: false, name: 'King Saud' }, s.profile || {});
+    s.profile = Object.assign({ created: false, signedIn: false, name: 'King Saud', email: '', id: '', createdAt: '' }, s.profile || {});
+    if (typeof s.profile.signedIn !== 'boolean') s.profile.signedIn = !!s.profile.id;
     if (!Array.isArray(s.visited)) s.visited = [];
     if (!Array.isArray(s.claimed)) s.claimed = [];
     if (!Array.isArray(s.companies)) s.companies = [];
@@ -146,7 +148,7 @@
   function resetCampaignData() {
     const fresh = defaultStore();
     store.started = false;
-    store.profile = fresh.profile;
+    store.profile = Object.assign({}, fresh.profile);
     store.claimed = fresh.claimed;
     store.treasury = fresh.treasury;
     store.companies = fresh.companies;
@@ -214,15 +216,139 @@
     go('welcome', { toast: 'New campaign · Create your account' });
   }
 
-  function startAccount(kind) {
+  /* ================= Local simulated accounts ================= */
+
+  function hashSecret(value) {
+    const text = String(value);
+    let h1 = 0x811c9dc5;
+    let h2 = 0x9e3779b9;
+    for (let i = 0; i < text.length; i += 1) {
+      const code = text.charCodeAt(i);
+      h1 = Math.imul(h1 ^ code, 0x01000193);
+      h2 = Math.imul(h2 ^ (code + i * 17), 0x85ebca6b);
+    }
+    return `${(h1 >>> 0).toString(36)}-${(h2 >>> 0).toString(36)}`;
+  }
+
+  function publicAccount(account) {
+    return {
+      id: account.id,
+      name: account.name,
+      email: account.email,
+      createdAt: account.createdAt,
+      lastLogin: account.lastLogin,
+    };
+  }
+
+  function loadAccounts() {
+    try {
+      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      const list = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(list)) {
+        return list.filter((a) => a && typeof a === 'object' && a.email && a.pass && a.name);
+      }
+    } catch (_) { /* storage unavailable */ }
+    return [];
+  }
+
+  function saveAccounts(list) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list)); } catch (_) { /* noop */ }
+  }
+
+  function validEmail(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(email);
+  }
+
+  function listAccounts() {
+    return loadAccounts().map(publicAccount);
+  }
+
+  function signUp(data) {
+    const name = String((data && data.name) || '').trim().replace(/\s+/g, ' ');
+    const email = String((data && data.email) || '').trim().toLowerCase();
+    const password = String((data && data.password) || '');
+    if (name.length < 2) {
+      return { ok: false, field: 'name', error: 'Enter your full name (at least 2 characters).' };
+    }
+    if (!validEmail(email)) {
+      return { ok: false, field: 'email', error: 'Enter a valid email address.' };
+    }
+    if (password.length < 6) {
+      return { ok: false, field: 'password', error: 'Password must be at least 6 characters.' };
+    }
+    const accounts = loadAccounts();
+    if (accounts.some((a) => a.email === email)) {
+      return { ok: false, field: 'email', error: 'A royal account already exists for this email.' };
+    }
+    const now = new Date().toISOString();
+    const account = {
+      id: `acc_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`,
+      name,
+      email,
+      pass: hashSecret(`${email}:${password}`),
+      createdAt: now,
+      lastLogin: now,
+    };
+    accounts.push(account);
+    saveAccounts(accounts);
+    store.profile = {
+      created: true,
+      signedIn: true,
+      name: account.name,
+      email: account.email,
+      id: account.id,
+      createdAt: account.createdAt,
+    };
     store.started = true;
-    store.profile = { created: kind === 'create', name: 'King Saud' };
     saveStore();
-    go('map', {
-      toast: kind === 'create'
-        ? 'Account created · Welcome, King Saud'
-        : 'Welcome back · Campaign restored',
-    });
+    return { ok: true, account: publicAccount(account) };
+  }
+
+  function signIn(data) {
+    const email = String((data && data.email) || '').trim().toLowerCase();
+    const password = String((data && data.password) || '');
+    if (!validEmail(email)) {
+      return { ok: false, field: 'email', error: 'Enter a valid email address.' };
+    }
+    if (!password) {
+      return { ok: false, field: 'password', error: 'Enter your password.' };
+    }
+    const accounts = loadAccounts();
+    const account = accounts.find((a) => a.email === email);
+    if (!account) {
+      return { ok: false, field: 'email', error: 'No royal account found for this email. Create one first.' };
+    }
+    if (account.pass !== hashSecret(`${email}:${password}`)) {
+      return { ok: false, field: 'password', error: 'Incorrect password. Try again.' };
+    }
+    const now = new Date().toISOString();
+    account.lastLogin = now;
+    saveAccounts(accounts);
+    store.profile = {
+      created: true,
+      signedIn: true,
+      name: account.name,
+      email: account.email,
+      id: account.id,
+      createdAt: account.createdAt,
+    };
+    store.started = true;
+    saveStore();
+    return { ok: true, account: publicAccount(account) };
+  }
+
+  function signOut() {
+    store.profile = { created: false, signedIn: false, name: 'King Saud', email: '', id: '', createdAt: '' };
+    saveStore();
+    return { ok: true };
+  }
+
+  function startAccount(kind, credentials) {
+    if (credentials && typeof credentials === 'object') {
+      return kind === 'login' ? signIn(credentials) : signUp(credentials);
+    }
+    go('welcome', { query: { auth: kind === 'login' ? 'login' : 'create' } });
+    return { ok: false, opened: true };
   }
 
   function resume() {
@@ -464,6 +590,15 @@
             <div><div class="mln-set-name">Display</div><div class="mln-set-desc">Fill the screen with the device view</div></div>
             <button class="mln-pill-btn" type="button" id="mlnSetFull">${fullLabel()}</button>
           </div>
+          ${store.profile && store.profile.signedIn ? `
+          <div class="mln-set-row">
+            <div><div class="mln-set-name">${esc(store.profile.name)}</div><div class="mln-set-desc">${esc(store.profile.email)} · Royal account</div></div>
+            <button class="mln-pill-btn" type="button" id="mlnSetSignOut">Log Out</button>
+          </div>` : `
+          <div class="mln-set-row">
+            <div><div class="mln-set-name">Royal Account</div><div class="mln-set-desc">No active account on this device</div></div>
+            <button class="mln-pill-btn" type="button" id="mlnSetAccount">Sign In</button>
+          </div>`}
           <div class="mln-set-row">
             <div><div class="mln-set-name">Campaign</div><div class="mln-set-desc">Begin again from the account screen</div></div>
             <button class="mln-pill-btn" type="button" id="mlnSetRestart">New Campaign</button>
@@ -475,6 +610,8 @@
     const soundBtn = $('#mlnSetSound', wrap);
     const fullBtn = $('#mlnSetFull', wrap);
     const restartBtn = $('#mlnSetRestart', wrap);
+    const signOutBtn = $('#mlnSetSignOut', wrap);
+    const accountBtn = $('#mlnSetAccount', wrap);
 
     soundBtn.addEventListener('click', () => {
       const sb = $('#soundBtn');
@@ -496,6 +633,21 @@
         if (modalEl === wrap) fullBtn.textContent = fullLabel();
       }, 160);
     });
+
+    if (signOutBtn) {
+      signOutBtn.addEventListener('click', () => {
+        closeModal();
+        signOut();
+        go('welcome', { query: { auth: 'login' }, toast: 'Signed out · Royal account stays on this device' });
+      });
+    }
+
+    if (accountBtn) {
+      accountBtn.addEventListener('click', () => {
+        closeModal();
+        go('welcome', { query: { auth: 'login' } });
+      });
+    }
 
     restartBtn.addEventListener('click', () => {
       closeModal();
@@ -764,6 +916,10 @@
     go,
     newGame,
     startAccount,
+    signUp,
+    signIn,
+    signOut,
+    listAccounts,
     resume,
     hasSave: () => !!store.started,
     openHub,
