@@ -12,9 +12,22 @@
   ],
   "redirects": [
     { "source": "/ui", "destination": "/design/landscape-ui/", "permanent": false },
-    { "source": "/ui/", "destination": "/design/landscape-ui/", "permanent": false }
-  ],
-  "rewrites": [
-    { "source": "/ui/:path*", "destination": "/design/landscape-ui/:path*" }
+    { "source": "/ui/", "destination": "/design/landscape-ui/", "permanent": false },
+    { "source": "/design/landscape-ui", "destination": "/design/landscape-ui/", "permanent": false },
+    { "source": "/design/landscape-ui/index.html", "destination": "/design/landscape-ui/", "permanent": false },
+    { "source": "/design/landscape-ui/companies", "destination": "/design/landscape-ui/companies/", "permanent": false },
+    { "source": "/design/landscape-ui/companies.html", "destination": "/design/landscape-ui/companies/", "permanent": false },
+    { "source": "/design/landscape-ui/mapview", "destination": "/design/landscape-ui/mapview/", "permanent": false },
+    { "source": "/design/landscape-ui/mapview.html", "destination": "/design/landscape-ui/mapview/", "permanent": false },
+    { "source": "/design/landscape-ui/chat", "destination": "/design/landscape-ui/chat/", "permanent": false },
+    { "source": "/design/landscape-ui/chat.html", "destination": "/design/landscape-ui/chat/", "permanent": false },
+    { "source": "/design/landscape-ui/cities", "destination": "/design/landscape-ui/cities/", "permanent": false },
+    { "source": "/design/landscape-ui/cities.html", "destination": "/design/landscape-ui/cities/", "permanent": false },
+    { "source": "/design/landscape-ui/army", "destination": "/design/landscape-ui/army/", "permanent": false },
+    { "source": "/design/landscape-ui/army.html", "destination": "/design/landscape-ui/army/", "permanent": false },
+    { "source": "/design/landscape-ui/state", "destination": "/design/landscape-ui/state/", "permanent": false },
+    { "source": "/design/landscape-ui/state.html", "destination": "/design/landscape-ui/state/", "permanent": false },
+    { "source": "/design/landscape-ui/variants", "destination": "/design/landscape-ui/variants/", "permanent": false },
+    { "source": "/ui/:path*", "destination": "/design/landscape-ui/:path*", "permanent": false }
   ]
 }
