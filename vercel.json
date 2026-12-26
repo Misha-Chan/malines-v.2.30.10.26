@@ -28,6 +28,13 @@
     { "source": "/design/landscape-ui/state", "destination": "/design/landscape-ui/state/", "permanent": false },
     { "source": "/design/landscape-ui/state.html", "destination": "/design/landscape-ui/state/", "permanent": false },
     { "source": "/design/landscape-ui/variants", "destination": "/design/landscape-ui/variants/", "permanent": false },
+    { "source": "/ui/companies/", "destination": "/design/landscape-ui/companies/", "permanent": false },
+    { "source": "/ui/mapview/", "destination": "/design/landscape-ui/mapview/", "permanent": false },
+    { "source": "/ui/chat/", "destination": "/design/landscape-ui/chat/", "permanent": false },
+    { "source": "/ui/cities/", "destination": "/design/landscape-ui/cities/", "permanent": false },
+    { "source": "/ui/army/", "destination": "/design/landscape-ui/army/", "permanent": false },
+    { "source": "/ui/state/", "destination": "/design/landscape-ui/state/", "permanent": false },
+    { "source": "/ui/variants/", "destination": "/design/landscape-ui/variants/", "permanent": false },
     { "source": "/ui/:path*", "destination": "/design/landscape-ui/:path*", "permanent": false }
   ]
 }
