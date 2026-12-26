@@ -1,0 +1,119 @@
+/* =========================================================
+   مالينز — First launch / Welcome screen
+   (extends styles.css)
+   ========================================================= */
+
+.welcome .home-col {
+  width: 400px;
+}
+
+/* ----- Account actions ----- */
+
+.auth-actions {
+  display: grid;
+  grid-template-columns: 1.38fr 1fr;
+  gap: 12px;
+  width: 372px;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+.btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 12.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background 0.25s var(--ease),
+    border-color 0.25s var(--ease),
+    color 0.25s var(--ease),
+    box-shadow 0.25s var(--ease),
+    transform 0.15s var(--ease);
+}
+
+.btn svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.btn:active {
+  transform: translateY(1px) scale(0.995);
+}
+
+/* Primary — pale mist-filled (drawn from the fog) */
+.btn-primary {
+  color: #071712;
+  background: linear-gradient(180deg, #e3ede4 0%, #c6d9cc 52%, #a9c2b3 100%);
+  border: 1px solid rgba(238, 246, 239, 0.78);
+  box-shadow:
+    0 12px 26px -12px rgba(0, 0, 0, 0.7),
+    0 0 24px rgba(180, 206, 190, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    inset 0 -1px 0 rgba(20, 48, 36, 0.22);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(180deg, #eff6ef 0%, #d3e3d8 52%, #b6cdbf 100%);
+  box-shadow:
+    0 14px 30px -12px rgba(0, 0, 0, 0.75),
+    0 0 30px rgba(190, 214, 200, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 -1px 0 rgba(20, 48, 36, 0.22);
+}
+
+.btn-primary:focus-visible {
+  outline: 1.5px solid rgba(240, 247, 241, 0.95);
+  outline-offset: 3px;
+}
+
+/* Ghost — glass outline */
+.btn-ghost {
+  color: #cfdcd2;
+  background: rgba(7, 20, 15, 0.44);
+  border: 1px solid rgba(190, 212, 200, 0.34);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.6);
+}
+
+.btn-ghost:hover {
+  color: #eef4ee;
+  border-color: rgba(200, 220, 208, 0.62);
+  background: rgba(16, 36, 28, 0.58);
+}
+
+/* ----- Supporting note ----- */
+
+.auth-note {
+  margin: 13px 0 0 2px;
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.35;
+  color: rgba(158, 182, 168, 0.78);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn {
+    transition: none;
+  }
+}

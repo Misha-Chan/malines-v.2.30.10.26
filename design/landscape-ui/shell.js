@@ -1,0 +1,594 @@
+/* =========================================================
+   Malines — Unified interactive shell
+   Adds the command menu, cross-screen navigation, settings,
+   quit dialog, trade-offer dialog and a small shared save.
+   Works on every approved screen without changing its logic.
+   ========================================================= */
+(() => {
+  'use strict';
+
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const scriptEl = document.currentScript;
+  const ROOT = new URL('.', scriptEl ? scriptEl.src : location.href);
+  const params = new URLSearchParams(location.search);
+  const KEY = 'malines.play.v1';
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+  }[ch]));
+
+  const HUB_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.2" height="6.2" rx="1.4"/><rect x="13.8" y="4" width="6.2" height="6.2" rx="1.4"/><rect x="4" y="13.8" width="6.2" height="6.2" rx="1.4"/><rect x="13.8" y="13.8" width="6.2" height="6.2" rx="1.4"/></svg>';
+  const X_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  const SCREENS = [
+    {
+      id: 'home', path: 'index.html', num: '01',
+      kicker: 'Title Screen', title: 'Home',
+      desc: 'New campaign, continue or settings',
+      icon: '<path d="M4 11l8-6 8 6v8H4z"/><path d="M9.5 19v-5h5v5"/>',
+    },
+    {
+      id: 'welcome', path: 'welcome.html', num: '02',
+      kicker: 'Royal Account', title: 'Welcome',
+      desc: 'Create an account or log in',
+      icon: '<circle cx="10" cy="8" r="3"/><path d="M4.5 19c.8-3 2.8-4.5 5.5-4.5s4.7 1.5 5.5 4.5"/><path d="M18 8v5M15.5 10.5h5"/>',
+    },
+    {
+      id: 'map', path: 'mapview/', num: '03',
+      kicker: 'Kingdom of Saudi Arabia', title: 'World Map',
+      desc: 'Provinces, cities and royal decisions',
+      icon: '<path d="M3.5 6.5l6-2.5 5 2.5 6-2.5v13l-6 2.5-5-2.5-6 2.5z"/><path d="M9.5 4v13M14.5 6.5v13"/>',
+    },
+    {
+      id: 'companies', path: 'companies/', num: '04',
+      kicker: 'Ministry of Commerce', title: 'Companies',
+      desc: 'State portfolio and new enterprises',
+      icon: '<path d="M4 20V8l6-4v16M10 20V4h8v16M3 20h18"/><path d="M13 8h2M13 12h2M13 16h2M6.5 10h1M6.5 14h1"/>',
+    },
+    {
+      id: 'chat', path: 'chat/', num: '05',
+      kicker: 'Player Communications', title: 'Chat',
+      desc: 'Diplomacy, trade offers and dispatches',
+      icon: '<path d="M4 5.5h16v10.5H9l-5 3.5V5.5z"/><path d="M8 10h8M8 12.5h5"/>',
+    },
+    {
+      id: 'cities', path: 'cities/', num: '06',
+      kicker: 'City Administration', title: 'Riyadh',
+      desc: 'Districts, budgets and citizens',
+      icon: '<path d="M4 20V10h5v10M9 20V4h6v16M15 20V8h5v12M3 20h18"/><path d="M11.5 8h1M11.5 12h1M11.5 16h1M6 13h1M17 11h1M17 15h1"/>',
+    },
+    {
+      id: 'army', path: 'army/', num: '07',
+      kicker: 'Ministry of Defence', title: 'Army',
+      desc: 'Field command, roster and readiness',
+      icon: '<path d="M12 3l7 3v6c0 4.4-3 7.5-7 9-4-1.5-7-4.6-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/>',
+    },
+    {
+      id: 'state', path: 'state/', num: '08',
+      kicker: 'Ministry of Interior', title: 'State',
+      desc: 'Provinces, factions and directives',
+      icon: '<path d="M4 9l4-4 4 3 4-3 4 4-2 2v8H6v-8z"/><path d="M9.5 19v-5h5v5"/>',
+    },
+  ];
+
+  function defaultStore() {
+    return {
+      started: false,
+      profile: { created: false, name: 'King Saud' },
+      visited: [],
+      last: null,
+      claimed: [],
+    };
+  }
+
+  let store = defaultStore();
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      store = Object.assign(defaultStore(), parsed || {});
+      store.profile = Object.assign({ created: false, name: 'King Saud' }, store.profile || {});
+      if (!Array.isArray(store.visited)) store.visited = [];
+      if (!Array.isArray(store.claimed)) store.claimed = [];
+    }
+  } catch (_) { /* storage unavailable */ }
+
+  function saveStore() {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) { /* noop */ }
+  }
+
+  function detectScreen() {
+    const p = location.pathname;
+    if (/welcome\.html$/i.test(p)) return 'welcome';
+    if (/\/mapview(\/index\.html)?\/?$/i.test(p)) return 'map';
+    if (/\/companies(\/index\.html)?\/?$/i.test(p)) return 'companies';
+    if (/\/chat(\/index\.html)?\/?$/i.test(p)) return 'chat';
+    if (/\/cities(\/index\.html)?\/?$/i.test(p)) return 'cities';
+    if (/\/army(\/index\.html)?\/?$/i.test(p)) return 'army';
+    if (/\/state(\/index\.html)?\/?$/i.test(p) || /\/state\.html$/i.test(p)) return 'state';
+    return 'home';
+  }
+
+  const current = detectScreen();
+
+  function buildUrl(id, opts = {}) {
+    const s = SCREENS.find((x) => x.id === id) || SCREENS[0];
+    const url = new URL(s.path, ROOT);
+    if (params.get('plain') === '1') url.searchParams.set('plain', '1');
+    if (params.get('instant') === '1') url.searchParams.set('instant', '1');
+    if (opts.toast) url.searchParams.set('toast', opts.toast);
+    if (opts.query) {
+      Object.keys(opts.query).forEach((k) => {
+        if (opts.query[k] != null) url.searchParams.set(k, opts.query[k]);
+      });
+    }
+    return url.href;
+  }
+
+  function go(id, opts = {}) {
+    location.href = buildUrl(id, opts);
+  }
+
+  function toast(msg) {
+    const el = $('#toast');
+    if (!el || !msg) return;
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove('show'), 2300);
+  }
+
+  /* ================= Shared save actions ================= */
+
+  function newGame() {
+    go('welcome', { toast: 'New campaign · Create your account' });
+  }
+
+  function startAccount(kind) {
+    store.started = true;
+    store.profile = { created: kind === 'create', name: 'King Saud' };
+    saveStore();
+    go('map', {
+      toast: kind === 'create'
+        ? 'Account created · Welcome, King Saud'
+        : 'Welcome back · Campaign restored',
+    });
+  }
+
+  function resume() {
+    if (!store.started) {
+      toast('No saved game yet · Start a New Game');
+      return false;
+    }
+    go('map', { toast: 'Campaign restored · 14 March 1958' });
+    return true;
+  }
+
+  function refreshHome() {
+    if (current !== 'home') return;
+    const meta = $('.menu-item[data-action="continue"] .meta');
+    if (meta) meta.textContent = store.started ? 'Campaign · 14 Mar 1958' : 'No save found';
+  }
+
+  /* ================= Overlay helpers ================= */
+
+  let hubEl = null;
+  let modalEl = null;
+  let modalLastFocus = null;
+  let hubLastFocus = null;
+
+  function focusables(root) {
+    return $$('button:not([disabled]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', root)
+      .filter((el) => el.getClientRects().length > 0 && !el.hasAttribute('hidden'));
+  }
+
+  function trapFocus(root, e) {
+    if (e.key !== 'Tab') return;
+    const list = focusables(root);
+    if (!list.length) return;
+    const first = list[0];
+    const last = list[list.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !root.contains(document.activeElement))) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  function restoreFocus(el) {
+    if (el && el.isConnected) {
+      try { el.focus({ preventScroll: true }); } catch (_) { /* noop */ }
+    }
+  }
+
+  function screenRoot() {
+    return $('#screen') || document.body;
+  }
+
+  /* ================= Hub trigger ================= */
+
+  function mountTrigger() {
+    let btn = null;
+    const utils = $('.home-utils');
+    if (utils) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'util-btn mln-hub-trigger';
+      btn.setAttribute('aria-label', 'Open command menu');
+      btn.setAttribute('aria-haspopup', 'dialog');
+      btn.setAttribute('aria-expanded', 'false');
+      btn.title = 'All screens · Command menu';
+      btn.innerHTML = HUB_ICON;
+      utils.insertBefore(btn, utils.firstChild);
+    } else {
+      const right = $('.hud-right');
+      if (right) {
+        btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'round-btn glass mln-hub-trigger';
+        btn.setAttribute('aria-label', 'Open command menu');
+        btn.setAttribute('aria-haspopup', 'dialog');
+        btn.setAttribute('aria-expanded', 'false');
+        btn.title = 'All screens · Command menu';
+        btn.innerHTML = HUB_ICON;
+        const full = $('#fullBtn');
+        if (full && full.parentElement === right) right.insertBefore(btn, full);
+        else right.appendChild(btn);
+      }
+    }
+    if (btn) btn.addEventListener('click', openHub);
+  }
+
+  /* ================= Command menu ================= */
+
+  function mountHub() {
+    hubEl = document.createElement('div');
+    hubEl.id = 'mlnHub';
+    hubEl.className = 'mln-overlay mln-hub';
+    hubEl.hidden = true;
+    hubEl.innerHTML = `
+      <div class="mln-hub-sheet" role="dialog" aria-modal="true" aria-labelledby="mlnHubTitle">
+        <div class="mln-hub-top">
+          <div>
+            <div class="mln-kicker">Kingdom of Saudi Arabia <i></i> 14 March 1958</div>
+            <h2 class="mln-hub-title" id="mlnHubTitle">Command Menu</h2>
+          </div>
+          <button class="mln-close" type="button" data-mln-close aria-label="Close command menu" title="Close">${X_ICON}</button>
+        </div>
+        <p class="mln-hub-sub">Move between the Crown’s ministries, cities and field commands.</p>
+        <nav class="mln-hub-grid" aria-label="All screens">
+          ${SCREENS.map((s) => {
+            const cur = s.id === current;
+            return `
+              <button class="mln-scr-card${cur ? ' is-current' : ''}" type="button" data-mln-go="${s.id}"${cur ? ' aria-current="page"' : ''}>
+                <span class="mln-scr-top">
+                  <span class="mln-scr-ico"><svg viewBox="0 0 24 24" aria-hidden="true">${s.icon}</svg></span>
+                  <span class="mln-scr-num${cur ? ' is-badge' : ''}">${cur ? 'Current' : s.num}</span>
+                </span>
+                <span class="mln-scr-kicker">${esc(s.kicker)}</span>
+                <span class="mln-scr-title">${esc(s.title)}</span>
+                <span class="mln-scr-desc">${esc(s.desc)}</span>
+              </button>`;
+          }).join('')}
+        </nav>
+        <div class="mln-hub-foot">
+          <span><kbd>Esc</kbd> to close</span>
+          <span class="mln-foot-brand">Malines <i></i> Prototype 0.1.0</span>
+        </div>
+      </div>`;
+    screenRoot().appendChild(hubEl);
+
+    hubEl.addEventListener('click', (e) => {
+      if (e.target.closest('[data-mln-close]')) {
+        closeHub();
+        return;
+      }
+      const card = e.target.closest('[data-mln-go]');
+      if (!card) return;
+      const id = card.dataset.mlnGo;
+      if (id === current) {
+        closeHub();
+      } else {
+        go(id);
+      }
+    });
+  }
+
+  function setTriggerExpanded(on) {
+    const trigger = $('.mln-hub-trigger');
+    if (trigger) trigger.setAttribute('aria-expanded', String(on));
+  }
+
+  function openHub() {
+    if (!hubEl) return;
+    closeModal();
+    hubLastFocus = document.activeElement;
+    hubEl.hidden = false;
+    setTriggerExpanded(true);
+    const target = $('.is-current', hubEl) || $('button', hubEl);
+    setTimeout(() => {
+      try { target.focus({ preventScroll: true }); } catch (_) { /* noop */ }
+    }, 30);
+  }
+
+  function closeHub() {
+    if (!hubEl || hubEl.hidden) return;
+    hubEl.hidden = true;
+    setTriggerExpanded(false);
+    restoreFocus(hubLastFocus);
+    hubLastFocus = null;
+  }
+
+  /* ================= Modal helper ================= */
+
+  function openModal(innerHtml) {
+    closeModal();
+    if (hubEl && !hubEl.hidden) {
+      hubEl.hidden = true;
+      setTriggerExpanded(false);
+    }
+    modalLastFocus = document.activeElement;
+    modalEl = document.createElement('div');
+    modalEl.className = 'mln-overlay mln-layer';
+    modalEl.innerHTML = `<div class="mln-scrim" data-mln-close></div>${innerHtml}`;
+    screenRoot().appendChild(modalEl);
+    modalEl.addEventListener('click', (e) => {
+      if (e.target.closest('[data-mln-close]')) closeModal();
+    });
+    const focusTarget = modalEl.querySelector('[data-autofocus]') || modalEl.querySelector('button');
+    if (focusTarget) {
+      setTimeout(() => {
+        try { focusTarget.focus({ preventScroll: true }); } catch (_) { /* noop */ }
+      }, 25);
+    }
+    return modalEl;
+  }
+
+  function closeModal() {
+    if (!modalEl) return;
+    const prev = modalLastFocus;
+    modalEl.remove();
+    modalEl = null;
+    modalLastFocus = null;
+    restoreFocus(prev);
+  }
+
+  /* ================= Settings ================= */
+
+  function soundLabel() {
+    const sb = $('#soundBtn');
+    const muted = sb ? sb.classList.contains('muted') : false;
+    return muted ? 'Sound off' : 'Sound on';
+  }
+
+  function fullLabel() {
+    return (document.body.classList.contains('full') || !!document.fullscreenElement) ? 'Exit fullscreen' : 'Enter fullscreen';
+  }
+
+  function openSettings() {
+    const wrap = openModal(`
+      <div class="mln-modal" role="dialog" aria-modal="true" aria-labelledby="mlnSetTitle">
+        <div class="mln-modal-head">
+          <div>
+            <div class="mln-kicker">Preferences</div>
+            <h2 class="mln-modal-title" id="mlnSetTitle">Settings</h2>
+          </div>
+          <button class="mln-close" type="button" data-mln-close aria-label="Close settings" title="Close">${X_ICON}</button>
+        </div>
+        <div class="mln-set-list">
+          <div class="mln-set-row">
+            <div><div class="mln-set-name">Sound</div><div class="mln-set-desc">Interface audio and alerts</div></div>
+            <button class="mln-pill-btn" type="button" id="mlnSetSound">${soundLabel()}</button>
+          </div>
+          <div class="mln-set-row">
+            <div><div class="mln-set-name">Display</div><div class="mln-set-desc">Fill the screen with the device view</div></div>
+            <button class="mln-pill-btn" type="button" id="mlnSetFull">${fullLabel()}</button>
+          </div>
+          <div class="mln-set-row">
+            <div><div class="mln-set-name">Campaign</div><div class="mln-set-desc">Begin again from the account screen</div></div>
+            <button class="mln-pill-btn" type="button" id="mlnSetRestart">New Campaign</button>
+          </div>
+        </div>
+        <div class="mln-modal-foot">Preferences are stored in this browser.</div>
+      </div>`);
+
+    const soundBtn = $('#mlnSetSound', wrap);
+    const fullBtn = $('#mlnSetFull', wrap);
+    const restartBtn = $('#mlnSetRestart', wrap);
+
+    soundBtn.addEventListener('click', () => {
+      const sb = $('#soundBtn');
+      if (sb) sb.click();
+      soundBtn.textContent = soundLabel();
+    });
+
+    fullBtn.addEventListener('click', () => {
+      const fb = $('#fullBtn');
+      if (fb) fb.click();
+      setTimeout(() => {
+        if (modalEl === wrap) fullBtn.textContent = fullLabel();
+      }, 160);
+    });
+
+    restartBtn.addEventListener('click', () => {
+      closeModal();
+      store.started = false;
+      store.profile = { created: false, name: 'King Saud' };
+      saveStore();
+      go('welcome', { toast: 'New campaign · Create your account' });
+    });
+  }
+
+  /* ================= Quit ================= */
+
+  function confirmQuit() {
+    const wrap = openModal(`
+      <div class="mln-modal" role="dialog" aria-modal="true" aria-labelledby="mlnQuitTitle">
+        <div class="mln-modal-head">
+          <div>
+            <div class="mln-kicker">Leave Campaign</div>
+            <h2 class="mln-modal-title" id="mlnQuitTitle">Quit Malines?</h2>
+          </div>
+          <button class="mln-close" type="button" data-mln-close aria-label="Close quit dialog" title="Close">${X_ICON}</button>
+        </div>
+        <p class="mln-modal-copy">Your campaign stays saved in this browser. You can return at any time with Continue.</p>
+        <div class="mln-actions">
+          <button class="mln-pill-btn" type="button" data-mln-close>Stay</button>
+          <button class="mln-pill-btn is-primary" type="button" id="mlnQuitConfirm" data-autofocus>Save &amp; Return to Title</button>
+        </div>
+      </div>`);
+
+    $('#mlnQuitConfirm', wrap).addEventListener('click', () => {
+      const wasHome = current === 'home';
+      closeModal();
+      if (wasHome) toast('Campaign saved · Return any time');
+      else go('home', { toast: 'Campaign saved · Return any time' });
+    });
+  }
+
+  /* ================= Trade offer ================= */
+
+  function tradeOffer(name, onSend) {
+    const offers = [
+      { id: 'oil', label: 'Oil shipment', detail: '1.2M / quarter · 2 quarters' },
+      { id: 'grain', label: 'Grain shipment', detail: '0.7M / quarter · 1 quarter' },
+      { id: 'transit', label: 'Railway tariff', detail: 'Shared access · 1.2M contribution' },
+      { id: 'arms', label: 'Arms shipment', detail: '0.9M · immediate delivery' },
+    ];
+    let chosen = null;
+
+    const wrap = openModal(`
+      <div class="mln-modal mln-modal-trade" role="dialog" aria-modal="true" aria-labelledby="mlnTradeTitle">
+        <div class="mln-modal-head">
+          <div>
+            <div class="mln-kicker">Diplomatic Dispatch</div>
+            <h2 class="mln-modal-title" id="mlnTradeTitle">Trade Offer · ${esc(name)}</h2>
+          </div>
+          <button class="mln-close" type="button" data-mln-close aria-label="Close trade offer" title="Close">${X_ICON}</button>
+        </div>
+        <p class="mln-modal-copy">Choose the terms to propose. A copy of the offer is placed in the conversation.</p>
+        <div class="mln-offer-list" role="radiogroup" aria-label="Offer terms">
+          ${offers.map((o) => `
+            <button class="mln-offer-opt" type="button" role="radio" aria-checked="false" data-offer="${o.id}">
+              <span class="mln-offer-name">${esc(o.label)}</span>
+              <span class="mln-offer-detail">${esc(o.detail)}</span>
+            </button>`).join('')}
+        </div>
+        <div class="mln-actions">
+          <button class="mln-pill-btn" type="button" data-mln-close>Cancel</button>
+          <button class="mln-pill-btn is-primary" type="button" id="mlnOfferSend" disabled>Send Offer</button>
+        </div>
+      </div>`);
+
+    const sendBtn = $('#mlnOfferSend', wrap);
+    wrap.addEventListener('click', (e) => {
+      const opt = e.target.closest('.mln-offer-opt');
+      if (!opt) return;
+      chosen = offers.find((o) => o.id === opt.dataset.offer) || null;
+      $$('.mln-offer-opt', wrap).forEach((b) => {
+        const on = b === opt;
+        b.classList.toggle('is-selected', on);
+        b.setAttribute('aria-checked', String(on));
+      });
+      sendBtn.disabled = !chosen;
+    });
+
+    sendBtn.addEventListener('click', () => {
+      if (!chosen) return;
+      const text = `${chosen.label} — ${chosen.detail}`;
+      closeModal();
+      onSend(text);
+    });
+  }
+
+  /* ================= Global keys ================= */
+
+  document.addEventListener('keydown', (e) => {
+    if (modalEl) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeModal();
+        return;
+      }
+      trapFocus(modalEl, e);
+      return;
+    }
+    if (hubEl && !hubEl.hidden) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHub();
+        return;
+      }
+      trapFocus(hubEl, e);
+    }
+  }, true);
+
+  /* ================= Map HUD resource shortcuts ================= */
+
+  function decorateMapChips() {
+    if (current !== 'map') return;
+    const map = {
+      Treasury: ['companies', 'Companies'],
+      Manpower: ['army', 'Army Command'],
+      Stability: ['state', 'State Control'],
+      Legitimacy: ['state', 'State Control'],
+    };
+    $$('.res-chip').forEach((chip) => {
+      const info = map[(chip.getAttribute('title') || '').trim()];
+      if (!info) return;
+      const [id, label] = info;
+      chip.dataset.mlnChip = id;
+      chip.setAttribute('role', 'link');
+      chip.setAttribute('tabindex', '0');
+      chip.setAttribute('aria-label', `${chip.getAttribute('title')} · open ${label}`);
+      const jump = () => go(id);
+      chip.addEventListener('click', jump);
+      chip.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          jump();
+        }
+      });
+    });
+  }
+
+  /* ================= Init ================= */
+
+  function init() {
+    if (!store.visited.includes(current)) store.visited.push(current);
+    store.last = current;
+    saveStore();
+
+    mountTrigger();
+    mountHub();
+    decorateMapChips();
+    refreshHome();
+  }
+
+  window.Malines = {
+    current,
+    screens: SCREENS,
+    store,
+    saveStore,
+    buildUrl,
+    go,
+    newGame,
+    startAccount,
+    resume,
+    hasSave: () => !!store.started,
+    openHub,
+    closeHub,
+    openSettings,
+    confirmQuit,
+    tradeOffer,
+    toast,
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();

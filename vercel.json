@@ -9,5 +9,9 @@
       "source": "/assets/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
     }
+  ],
+  "rewrites": [
+    { "source": "/ui", "destination": "/design/landscape-ui/index.html" },
+    { "source": "/ui/:path*", "destination": "/design/landscape-ui/:path*" }
   ]
 }

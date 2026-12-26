@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0b0908" />
+  <title>Malines — Royal Broadsheet</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <link rel="stylesheet" href="c.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <!-- shared inline icon sprite (ids live only in the shell) -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="ico-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/></symbol>
+      <symbol id="ico-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+      <symbol id="ico-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
+      <symbol id="ico-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3.4" width="6" height="10.4" rx="3"/><path d="M5.5 11.2a6.5 6.5 0 0 0 13 0M12 17.8v3.2M9 21h6"/></symbol>
+      <symbol id="ico-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10.4V6.4a3 3 0 0 0-5.5-1.6M9 9.4v1.2a3 3 0 0 0 4.5 2.6"/><path d="M5.5 11.2a6.5 6.5 0 0 0 10.2 5.3M18.5 11.2a6.4 6.4 0 0 1-.5 2.5M12 17.8v3.2M9 21h6M4 3l16 18"/></symbol>
+      <symbol id="ico-send" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 3.5L10 14M20.5 3.5L14.2 20.5l-4.2-6.5L3.5 10z"/></symbol>
+      <symbol id="ico-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+      <symbol id="ico-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5l5 5L19.5 6.5"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+        <!-- all 8 screens are rendered here by c.js -->
+        <div id="view"></div>
+
+        <!-- ===== Android overlays ===== -->
+        <div class="statusbar" id="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-ico" viewBox="0 0 18 14" width="16" height="12" fill="currentColor">
+              <rect x="1" y="9" width="2.6" height="4" rx=".6"/>
+              <rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".6"/>
+              <rect x="9.4" y="3.8" width="2.6" height="9.2" rx=".6"/>
+              <rect x="13.6" y="1" width="2.6" height="12" rx=".6" opacity=".35"/>
+            </svg>
+            <svg class="sb-ico" viewBox="0 0 16 12" width="15" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M1.2 4.2a10 10 0 0 1 13.6 0"/>
+              <path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/>
+              <circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+            <svg class="sb-ico sb-batt" viewBox="0 0 26 12" width="24" height="11" fill="none" stroke="currentColor" stroke-width="1.3">
+              <rect x="1" y="1" width="21" height="10" rx="2.2"/>
+              <rect x="3" y="3" width="14" height="6" rx="1" fill="currentColor" stroke="none"/>
+              <path d="M23.6 4.2v3.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="cutout" id="cutout" aria-hidden="true"></div>
+        <div class="bottom-bar" aria-hidden="true"></div>
+        <div class="gesture" id="gesture" aria-hidden="true"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="c.js"></script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#06131a" />
+  <title>Malines — B · Midnight Glass</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <link rel="stylesheet" href="b.css" />
+  <link rel="preload" as="image" href="../assets/atrium.jpg" />
+  <link rel="preload" as="image" href="b-map.svg" />
+  <link rel="preload" as="image" href="b-city.svg" />
+  <link rel="preload" as="image" href="b-army.svg" />
+  <link rel="preload" as="image" href="b-state.svg" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <span class="amb-orb amb-orb-a"></span>
+    <span class="amb-orb amb-orb-b"></span>
+    <span class="amb-rings"></span>
+  </div>
+
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+
+        <!-- Atmosphere -->
+        <div class="screen-bg" aria-hidden="true">
+          <span class="glow glow-a"></span>
+          <span class="glow glow-b"></span>
+          <svg class="bg-radar" viewBox="0 0 600 600" fill="none">
+            <circle cx="300" cy="300" r="70" stroke="rgba(127,230,214,.14)" />
+            <circle cx="300" cy="300" r="130" stroke="rgba(127,230,214,.11)" stroke-dasharray="2 7" />
+            <circle cx="300" cy="300" r="196" stroke="rgba(127,230,214,.09)" />
+            <circle cx="300" cy="300" r="262" stroke="rgba(127,230,214,.07)" stroke-dasharray="1 9" />
+            <circle cx="300" cy="300" r="292" stroke="rgba(127,230,214,.06)" />
+            <path d="M300 8V592M8 300H592" stroke="rgba(127,230,214,.05)" />
+            <path d="M208 40A292 292 0 0 1 560 208" stroke="rgba(127,230,214,.22)" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <!-- Top command bar -->
+        <header class="topbar" id="topbar">
+          <div class="brand" aria-label="Malines">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18l-1.6-10-4.6 3.6L12 4.5 9.2 11.6 4.6 8 3 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+            <span>Malines</span>
+          </div>
+          <i class="tb-div" aria-hidden="true"></i>
+          <div class="tb-sec">
+            <b id="sectionTitle">Home</b>
+            <span id="sectionSub">A Game of Alternate History · 14 March 1958</span>
+          </div>
+          <div class="tb-spacer"></div>
+          <div class="chips" aria-label="Kingdom indicators">
+            <div class="chip" id="chipTreasury" title="Treasury">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7.5h6.2a2.8 2.8 0 0 1 0 5.6H9.8a2.8 2.8 0 0 0 0 5.6H16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span class="chip-txt"><em>Treasury</em><b id="chipTreasuryVal">48.2M</b></span>
+            </div>
+            <div class="chip" id="chipStability" title="Stability">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.4-2.9 7.9-7 9.8-4.1-1.9-7-5.4-7-9.8V6l7-3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 12l2.2 2.2 4-4.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="chip-txt"><em>Stability</em><b id="chipStabilityVal">68%</b></span>
+            </div>
+            <div class="chip chip-coral" id="chipUnrest" title="National unrest">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2.2-5.5 4 11L15.4 12H21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="chip-txt"><em>Unrest</em><b id="chipUnrestVal">24%</b></span>
+            </div>
+          </div>
+          <a class="tb-link" href="index.html" title="Back to the concept gallery">Concepts</a>
+          <span class="tb-clock" id="tbClock">21:41</span>
+          <button class="full-btn" id="fullBtn" type="button" aria-label="Enter fullscreen" aria-pressed="false" title="Fullscreen">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </header>
+
+        <!-- Left glass dock -->
+        <nav class="dock" id="dock" aria-label="Screens"></nav>
+
+        <!-- Active screen -->
+        <main class="view" id="view" tabindex="-1"></main>
+
+        <!-- Toast (reserved band between view and gesture pill) -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- Modal root (State overview) -->
+        <div class="modal-root" id="modalRoot"></div>
+
+        <!-- Android overlays -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg viewBox="0 0 18 14" fill="currentColor"><rect x="1" y="9" width="2.6" height="4" rx=".7"/><rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".7"/><rect x="9.4" y="4" width="2.6" height="9" rx=".7"/><rect x="13.6" y="1" width="2.6" height="12" rx=".7" opacity=".35"/></svg>
+            <svg viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.2 4.2a10 10 0 0 1 13.6 0"/><path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/><circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/></svg>
+            <svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1.2" width="19" height="9.6" rx="2.6"/><rect x="3.2" y="3.4" width="12.4" height="5.2" rx="1.1" fill="currentColor" stroke="none"/><path d="M22 4.4v3.2" stroke-linecap="round"/></svg>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+        <div class="gesture" aria-hidden="true"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="b.js"></script>
+</body>
+</html>

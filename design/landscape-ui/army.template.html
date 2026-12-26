@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050a08" />
+  <title>Malines — Army</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="companies.css" />
+  <link rel="stylesheet" href="army.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+
+        <!-- ===== Hero scene art ===== -->
+        <div class="army-art" aria-hidden="true"><!--ARMY_ART--></div>
+        <div class="army-grade" aria-hidden="true"></div>
+
+        <!-- ===== Icon sprite ===== -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 6l-6 6 6 6"/>
+            </symbol>
+            <symbol id="i-army" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l7.2 2.6v6.1c0 4.5-3 7.7-7.2 9.7-4.2-2-7.2-5.2-7.2-9.7V5.4z"/>
+              <path d="M12 8.2l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/>
+            </symbol>
+            <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.2"/>
+              <path d="M2.8 19c.5-3.4 3-5.2 6.2-5.2s5.7 1.8 6.2 5.2"/>
+              <path d="M16 5.3a3.2 3.2 0 0 1 0 6.1M17.6 13.9c2 .6 3.3 2.3 3.7 5.1"/>
+            </symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l7 2.6v6c0 4.4-2.9 7.6-7 9.6-4.1-2-7-5.2-7-9.6v-6z"/>
+              <path d="M8.6 12.2l2.3 2.3 4.5-4.6"/>
+            </symbol>
+            <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/>
+            </symbol>
+            <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="9" y="2.6" width="6" height="11" rx="3"/>
+              <path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8v3.6M8.6 21.4h6.8"/>
+            </symbol>
+            <symbol id="i-mic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 9V5.6a3 3 0 0 1 5.9-.7"/>
+              <path d="M15 11.4V11a3 3 0 0 0-4.2-2.7"/>
+              <path d="M5.4 11.2a6.6 6.6 0 0 0 10.4 5.4M18.6 11.2a6.7 6.7 0 0 1-.5 2.5M12 17.8v3.6M8.6 21.4h6.8"/>
+              <path d="M4 3l16 18"/>
+            </symbol>
+            <symbol id="i-radio" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="7" y="6.4" width="10" height="15" rx="2.2"/>
+              <path d="M10 6.4V3.2M14 6.4V3.2"/>
+              <circle cx="12" cy="13.6" r="2.2"/>
+              <path d="M10 18.2h4"/>
+            </symbol>
+            <symbol id="i-badge" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l8.4 4.8v8.8L12 21.2l-8.4-4.8V7.6z"/>
+              <path d="M12 7.4l1.4 2.8 3.1.5-2.2 2.1.5 3.1-2.8-1.5-2.8 1.5.5-3.1-2.2-2.1 3.1-.5z"/>
+            </symbol>
+            <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="8.2"/>
+              <circle cx="12" cy="12" r="4.2"/>
+              <circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/>
+              <path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4"/>
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </symbol>
+            <symbol id="i-swords" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 3.5l11 11M19.5 3.5l-11 11"/>
+              <path d="M4.5 3.5L3 8l4.6-.8M19.5 3.5L21 8l-4.6-.8"/>
+              <path d="M13.4 16.6l3.2 3.2M10.6 16.6l-3.2 3.2M15.6 18.4l1.6 1.6M8.4 18.4L6.8 20"/>
+            </symbol>
+            <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 15l6-6 6 6"/>
+            </symbol>
+          </defs>
+        </svg>
+
+        <!-- ===== HUD ===== -->
+        <header class="co-hud">
+          <div class="hud-left">
+            <a class="round-btn glass" href="mapview" aria-label="Back to map" title="Back to map">
+              <svg viewBox="0 0 24 24"><use href="#i-back"/></svg>
+            </a>
+            <div class="page-chip glass">
+              <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-army"/></svg></span>
+              <div class="page-text">
+                <div class="page-kicker">Ministry of Defence</div>
+                <div class="page-name">Army</div>
+              </div>
+            </div>
+            <div class="date-chip glass" title="Current date">
+              <span class="date-text">14 March 1958</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="res-chip glass" title="Active troops">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-users"/></svg></span>
+              <span class="res-body"><span class="res-label">Troops</span><span class="res-value">24,600</span></span>
+            </div>
+            <div class="res-chip glass" title="Army readiness">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-shield"/></svg></span>
+              <span class="res-body"><span class="res-label">Readiness</span><span class="res-value">71%</span></span>
+            </div>
+            <button class="round-btn glass" id="fullBtn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24"><use href="#i-full"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ===== Army command ===== -->
+        <main class="army-main">
+
+          <!-- Hero heading -->
+          <header class="army-head">
+            <div class="army-kicker"><span>Royal Armed Forces</span><i aria-hidden="true"></i><span>Field Command</span></div>
+            <h1 class="army-title">Army Command</h1>
+            <p class="army-tagline">We can’t hold the Kingdom if we can’t hold the line.</p>
+          </header>
+
+          <!-- Roster -->
+          <section class="roster-panel glass" aria-label="Army roster">
+            <div class="roster-tabs" role="tablist" aria-label="Roster view">
+              <button class="tab-btn is-active" id="tabSoldiers" type="button" role="tab" aria-selected="true" aria-controls="soldierList" data-tab="soldiers">Soldiers</button>
+              <button class="tab-btn" id="tabDivisions" type="button" role="tab" aria-selected="false" aria-controls="divisionList" data-tab="divisions">Divisions</button>
+            </div>
+            <div class="roster-list" id="soldierList" role="tabpanel" aria-labelledby="tabSoldiers"></div>
+            <div class="roster-list division-list" id="divisionList" role="tabpanel" aria-labelledby="tabDivisions" hidden></div>
+          </section>
+
+          <!-- Officer profile & session -->
+          <aside class="army-right" aria-label="Officer profile and session stats">
+            <section class="next-card" aria-label="Next deployment">
+              <div class="next-top">
+                <span class="next-label">Next Deployment</span>
+                <span class="next-time" id="nextTime">45</span>
+              </div>
+              <div class="next-body">
+                <div class="next-numbers">
+                  <span class="next-count" id="nextCount">12/12</span>
+                  <span class="next-sub"><i class="live-dot" aria-hidden="true"></i><span id="nextSub">Assembling squad</span><span class="next-dots" aria-hidden="true"><i>.</i><i>.</i><i>.</i></span></span>
+                </div>
+                <span class="next-emblem" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-swords"/></svg></span>
+              </div>
+            </section>
+
+            <div class="army-rule" aria-hidden="true"></div>
+
+            <section class="officer-card" aria-label="Selected officer">
+              <div class="off-head">
+                <div class="off-id">
+                  <span class="off-name" id="offName">Khalid Al-Otaibi</span>
+                  <span class="off-tag" id="offTag">NAJD · Command</span>
+                </div>
+                <span class="insignia-box" id="offInsignia" aria-hidden="true"></span>
+              </div>
+              <div class="rank-label"><span class="rank-tick" aria-hidden="true">»</span><span id="offRank">Master Sergeant</span></div>
+              <div class="rank-line">
+                <span class="rank-level" id="offLevel">32</span>
+                <span class="rank-glyph" id="offGlyph" aria-hidden="true"></span>
+              </div>
+              <div class="xp-row">
+                <span class="xp-bar"><i id="xpBar" style="width:84%"></i></span>
+                <span class="xp-text" id="xpText">21,500 / 25,500</span>
+              </div>
+            </section>
+
+            <div class="army-rule" aria-hidden="true"></div>
+
+            <section class="stats-card" aria-label="Session stats">
+              <div class="stats-title"><span aria-hidden="true">»</span> Session Stats</div>
+              <div class="stats-grid">
+                <div class="sstat"><span class="s-val" id="statKills">106</span><span class="s-lab">Kills</span></div>
+                <div class="sstat"><span class="s-val" id="statDeaths">127</span><span class="s-lab">Deaths</span></div>
+                <div class="sstat"><span class="s-val" id="statKdr">1.75</span><span class="s-lab">KDR</span></div>
+                <div class="sstat"><span class="s-val" id="statSpm">425</span><span class="s-lab">SPM</span></div>
+                <div class="sstat"><span class="s-val" id="statWins">7</span><span class="s-lab">Wins</span></div>
+                <div class="sstat"><span class="s-val" id="statMatches">15</span><span class="s-lab">Matches</span></div>
+              </div>
+            </section>
+          </aside>
+
+          <!-- Bottom command bar -->
+          <footer class="army-foot">
+            <div class="foot-left">
+              <button class="foot-btn" id="muteToggle" type="button" aria-pressed="false" title="Mute or unmute selected soldier">
+                <svg viewBox="0 0 24 24"><use href="#i-mic"/></svg><span id="muteToggleLabel">Toggle Mute</span>
+              </button>
+              <button class="foot-btn" id="muteAll" type="button" aria-pressed="false" title="Mute or unmute all soldiers">
+                <svg viewBox="0 0 24 24"><use href="#i-mic-off"/></svg><span id="muteAllLabel">Mute All</span>
+              </button>
+            </div>
+            <div class="foot-right">
+              <button class="foot-btn" id="overviewBtn" type="button" title="Open army overview">
+                <svg viewBox="0 0 24 24"><use href="#i-target"/></svg><span>Overview</span>
+              </button>
+            </div>
+          </footer>
+        </main>
+
+        <!-- ===== Army overview sheet ===== -->
+        <div class="overview-scrim" id="overviewScrim" aria-hidden="true"></div>
+        <section class="overview-sheet" id="overviewSheet" role="dialog" aria-modal="true" aria-labelledby="overviewTitle" aria-hidden="true">
+          <header class="ov-head">
+            <div>
+              <div class="ov-kicker">Field Command · 14 March 1958</div>
+              <h2 class="ov-title" id="overviewTitle">Army Overview</h2>
+            </div>
+            <button class="round-btn glass ov-close" id="overviewClose" type="button" aria-label="Close overview" title="Close">
+              <svg viewBox="0 0 24 24"><use href="#i-close"/></svg>
+            </button>
+          </header>
+          <div class="ov-tiles">
+            <div class="ov-tile"><span class="ov-val">4</span><span class="ov-lab">Active Divisions</span></div>
+            <div class="ov-tile"><span class="ov-val">24,600</span><span class="ov-lab">Troops</span></div>
+            <div class="ov-tile"><span class="ov-val">71%</span><span class="ov-lab">Readiness</span></div>
+            <div class="ov-tile"><span class="ov-val">12</span><span class="ov-lab">Border Posts</span></div>
+          </div>
+          <div class="ov-subhead"><span>Division Readiness</span><span>Active</span></div>
+          <div class="ov-divisions" id="overviewDivisions"></div>
+          <footer class="ov-foot">
+            <span class="ov-note">“Discipline is the shield of the realm.”</span>
+            <button class="apply-btn ov-done" id="overviewDone" type="button">Return to Command</button>
+          </footer>
+        </section>
+
+        <!-- ===== Toast ===== -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== Android overlays ===== -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-sig" viewBox="0 0 18 14" fill="currentColor">
+              <rect x="1" y="9" width="2.6" height="4" rx=".6"/>
+              <rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".6"/>
+              <rect x="9.4" y="4" width="2.6" height="9" rx=".6"/>
+              <rect x="13.6" y="1" width="2.6" height="12" rx=".6" opacity=".3"/>
+            </svg>
+            <svg class="sb-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M1.2 4.2a10 10 0 0 1 13.6 0"/>
+              <path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/>
+              <circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="sb-batt"><i></i></span>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+        <div class="gesture" aria-hidden="true"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="army.js"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>Malines — Concept A · Sand Archive</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <link rel="stylesheet" href="a.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+        <div class="paper-grain" aria-hidden="true"></div>
+
+        <!-- Android status overlay -->
+        <div class="statusbar" aria-hidden="true">
+          <span>21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-sig" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="2.4" height="4" rx=".5"/><rect x="3.8" y="6" width="2.4" height="6" rx=".5"/><rect x="7.6" y="3.2" width="2.4" height="8.8" rx=".5"/><rect x="11.4" y="0.8" width="2.4" height="11.2" rx=".5"/></svg>
+            <svg class="sb-wifi" viewBox="0 0 14 11" fill="currentColor"><path d="M7 9.8 5.2 7.8a2.6 2.6 0 0 1 3.6 0L7 9.8Zm-3.4-3.7a5.2 5.2 0 0 1 6.8 0l-1.2 1.3a3.5 3.5 0 0 0-4.4 0L3.6 6.1Zm-2.3-2.4a8.6 8.6 0 0 1 11.4 0l-1.2 1.3a6.9 6.9 0 0 0-9 0L1.3 3.7Z"/></svg>
+            <span class="sb-batt"><i></i></span>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+
+        <!-- Masthead -->
+        <header class="masthead">
+          <div class="m-brand">Malines</div>
+          <div class="m-divider" aria-hidden="true"></div>
+          <div class="m-file">File <span id="fileNo">01</span> / 08<b id="fileTitle">Home</b></div>
+          <div class="m-right">
+            <span class="m-pill" title="State treasury">Treasury <b id="hudTreasury">$48.2M</b></span>
+            <span class="m-pill" title="National stability">Stability <b id="hudStability">68%</b></span>
+            <a class="m-pill" href="index.html" title="Back to the four concepts">Concepts</a>
+            <button class="m-pill" id="fullBtn" type="button" aria-pressed="false" aria-label="Enter fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M1 4.2V1h3.2M7.8 1H11v3.2M11 7.8V11H7.8M4.2 11H1V7.8"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- File-tab rail -->
+        <nav class="rail" id="rail" aria-label="Dossier sections"></nav>
+
+        <!-- Main sheet -->
+        <main class="sheet">
+          <div id="view"></div>
+        </main>
+
+        <!-- Android gesture pill + toast -->
+        <div class="gesture" aria-hidden="true"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- Shared modal sheet -->
+        <div class="modal-scrim" id="modalScrim" aria-hidden="true"></div>
+        <section class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true" tabindex="-1"></section>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="a.js"></script>
+</body>
+</html>

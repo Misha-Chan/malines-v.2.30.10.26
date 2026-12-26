@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050a08" />
+  <title>Malines — State Control</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="companies.css" />
+  <link rel="stylesheet" href="state.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+
+        <!-- ===== Scene ===== -->
+        <div class="scene co-scene" aria-hidden="true">
+          <div class="scene-img"></div>
+          <div class="scene-fog fog-a"></div>
+          <div class="scene-fog fog-b"></div>
+          <div class="scene-grade"></div>
+          <div class="scene-grain"></div>
+        </div>
+        <div class="state-grade" aria-hidden="true"></div>
+
+        <!-- ===== Icon sprite ===== -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 6l-6 6 6 6"/>
+            </symbol>
+            <symbol id="i-interior" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3.2 9.4L12 4l8.8 5.4M4.8 10.6v7.2M9.2 10.6v7.2M14.8 10.6v7.2M19.2 10.6v7.2M3 19.6h18"/>
+              <path d="M12 7.2v1.6"/>
+            </symbol>
+            <symbol id="i-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.6v16.8M7.4 20.4h9.2M4.8 7.4h14.4"/>
+              <path d="M4.8 7.4L2.4 13a2.8 2.8 0 0 0 4.8 0zM19.2 7.4L21.6 13a2.8 2.8 0 0 1-4.8 0z"/>
+            </symbol>
+            <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.4l9.2 16.2H2.8z"/>
+              <path d="M12 9.4v5.2M12 17.4h.01"/>
+            </symbol>
+            <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="6" rx="7" ry="3"/>
+              <path d="M5 6v5c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/>
+              <path d="M5 11v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/>
+            </symbol>
+            <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/>
+            </symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.6 12S6.2 5.8 12 5.8 21.4 12 21.4 12 17.8 18.2 12 18.2 2.6 12 2.6 12z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </symbol>
+            <symbol id="i-guard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l7.2 2.6v6.1c0 4.5-3 7.7-7.2 9.7-4.2-2-7.2-5.2-7.2-9.7V5.4z"/>
+              <path d="M8.8 12l2.2 2.2 4.2-4.4"/>
+            </symbol>
+            <symbol id="i-broadcast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="2"/>
+              <path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/>
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </symbol>
+          </defs>
+        </svg>
+
+        <!-- ===== HUD ===== -->
+        <header class="co-hud">
+          <div class="hud-left">
+            <a class="round-btn glass" href="mapview" aria-label="Back to map" title="Back to map">
+              <svg viewBox="0 0 24 24"><use href="#i-back"/></svg>
+            </a>
+            <div class="page-chip glass">
+              <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-interior"/></svg></span>
+              <div class="page-text">
+                <div class="page-kicker">Ministry of Interior</div>
+                <div class="page-name">State Control</div>
+              </div>
+            </div>
+            <div class="date-chip glass" title="Current date">
+              <span class="date-text">14 March 1958</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="res-chip glass" title="National stability">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-scale"/></svg></span>
+              <span class="res-body"><span class="res-label">Stability</span><span class="res-value" id="hudStability">68%</span></span>
+            </div>
+            <div class="res-chip glass" title="National unrest">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-alert"/></svg></span>
+              <span class="res-body"><span class="res-label">Unrest</span><span class="res-value" id="hudUnrest">24%</span></span>
+            </div>
+            <div class="res-chip glass" title="National treasury">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-coins"/></svg></span>
+              <span class="res-body"><span class="res-label">Treasury</span><span class="res-value" id="hudTreasury">48.2M</span></span>
+            </div>
+            <button class="round-btn glass" id="fullBtn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24"><use href="#i-full"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ===== Main ===== -->
+        <main class="state-main">
+
+          <!-- Heading -->
+          <header class="state-head">
+            <div class="state-kicker"><span>Internal Affairs</span><i aria-hidden="true"></i><span>Eight Provinces</span></div>
+            <h1 class="state-title">State Control</h1>
+            <p class="state-tagline">A crown is held by the trust of its provinces.</p>
+          </header>
+
+          <!-- Provinces / factions panel -->
+          <section class="provinces-panel glass" aria-label="Provinces and factions">
+            <div class="roster-tabs" role="tablist" aria-label="Internal affairs view">
+              <button class="tab-btn is-active" id="tabProvinces" type="button" role="tab" aria-selected="true" aria-controls="provinceList" data-tab="provinces">Provinces</button>
+              <button class="tab-btn" id="tabFactions" type="button" role="tab" aria-selected="false" aria-controls="factionList" data-tab="factions">Factions</button>
+            </div>
+            <div class="roster-list province-list" id="provinceList" role="tabpanel" aria-labelledby="tabProvinces"></div>
+            <div class="roster-list faction-list" id="factionList" role="tabpanel" aria-labelledby="tabFactions" hidden></div>
+          </section>
+
+          <!-- Map of the Kingdom -->
+          <section class="map-stage" id="mapStage" aria-label="Province map">
+            <svg class="map-svg" viewBox="0 0 360 300" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <defs>
+                <radialGradient id="smHalo" cx="0.5" cy="0.5" r="0.5">
+                  <stop offset="0" stop-color="#bfd6c6" stop-opacity="0.22"/>
+                  <stop offset="0.55" stop-color="#7fa08b" stop-opacity="0.09"/>
+                  <stop offset="1" stop-color="#4c6f5b" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="smLand" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#557b66" stop-opacity="0.62"/>
+                  <stop offset="0.5" stop-color="#2c4e3e" stop-opacity="0.5"/>
+                  <stop offset="1" stop-color="#12281e" stop-opacity="0.42"/>
+                </linearGradient>
+                <linearGradient id="smEdge" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#edf5ee"/>
+                  <stop offset="0.55" stop-color="#b5cfbf"/>
+                  <stop offset="1" stop-color="#7b9c88"/>
+                </linearGradient>
+                <pattern id="smDots" width="11" height="11" patternUnits="userSpaceOnUse">
+                  <circle cx="1.5" cy="1.5" r="0.55" fill="#dce9df" opacity="0.22"/>
+                </pattern>
+                <clipPath id="smClip">
+                  <path d="M46 52 L100 44 L150 40 L190 52 L225 66 L252 84 L262 96 L270 120 L282 146 L288 168 L276 182 L250 196 L220 196 L200 210 L180 232 L160 250 L138 262 L116 254 L100 238 L88 212 L74 184 L64 156 L56 126 L46 96 L40 72 Z"/>
+                </clipPath>
+                <filter id="smBlur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>
+              </defs>
+
+              <!-- halo + radar arcs -->
+              <ellipse cx="176" cy="150" rx="160" ry="132" fill="url(#smHalo)"/>
+              <g fill="none" stroke="#dce9df" stroke-width="0.6" opacity="0.13">
+                <circle cx="194" cy="156" r="94"/>
+                <circle cx="194" cy="156" r="118" stroke-dasharray="1.5 5"/>
+                <path d="M194 36 V276 M74 156 H320"/>
+                <path d="M112 64 C60 100 40 150 46 210"/>
+                <path d="M300 92 C336 132 336 190 300 228"/>
+              </g>
+
+              <!-- compass -->
+              <g transform="translate(326 52)" opacity="0.72">
+                <circle r="12.5" fill="none" stroke="#dce9df" stroke-width="0.6" opacity="0.35"/>
+                <circle r="8.5" fill="none" stroke="#dce9df" stroke-width="0.5" opacity="0.22"/>
+                <path d="M0 -11 L2.2 -2.2 L11 0 L2.2 2.2 L0 11 L-2.2 2.2 L-11 0 L-2.2 -2.2 Z" fill="#dce9df" opacity="0.55"/>
+                <path d="M0 -11 L2.2 -2.2 L0 0 Z" fill="#f1f7f1" opacity="0.85"/>
+                <text x="0" y="-15" text-anchor="middle" font-size="5.4" font-family="Cinzel, serif" font-weight="700" letter-spacing="1" fill="#e7f1e8">N</text>
+              </g>
+
+              <!-- caption -->
+              <text x="24" y="22" font-family="Cinzel, serif" font-size="5.4" font-weight="600" letter-spacing="1.6" fill="#b9d0c1" opacity="0.62">ARABIAN PENINSULA · 1958</text>
+
+              <!-- sea labels -->
+              <text x="16" y="146" transform="rotate(68 16 146)" font-family="Cinzel, serif" font-size="5" letter-spacing="1.8" fill="#a9c2b3" opacity="0.42">RED SEA</text>
+              <text x="306" y="106" transform="rotate(68 306 106)" font-family="Cinzel, serif" font-size="5" letter-spacing="1.8" fill="#a9c2b3" opacity="0.42">ARABIAN GULF</text>
+
+              <!-- landmass -->
+              <path d="M46 52 L100 44 L150 40 L190 52 L225 66 L252 84 L262 96 L270 120 L282 146 L288 168 L276 182 L250 196 L220 196 L200 210 L180 232 L160 250 L138 262 L116 254 L100 238 L88 212 L74 184 L64 156 L56 126 L46 96 L40 72 Z" fill="#020906" opacity="0.55" transform="translate(2 5)" filter="url(#smBlur)"/>
+              <path d="M46 52 L100 44 L150 40 L190 52 L225 66 L252 84 L262 96 L270 120 L282 146 L288 168 L276 182 L250 196 L220 196 L200 210 L180 232 L160 250 L138 262 L116 254 L100 238 L88 212 L74 184 L64 156 L56 126 L46 96 L40 72 Z" fill="url(#smLand)" stroke="url(#smEdge)" stroke-width="1.25" stroke-linejoin="round"/>
+              <g clip-path="url(#smClip)">
+                <rect x="30" y="30" width="270" height="245" fill="url(#smDots)" opacity="0.7"/>
+                <ellipse cx="150" cy="110" rx="95" ry="55" fill="#cfe3d5" opacity="0.07" filter="url(#smBlur)"/>
+                <g fill="none" stroke="#d5e6da" stroke-width="0.65" stroke-dasharray="2 2.4" opacity="0.4">
+                  <path d="M72 64 L92 78 L92 98 L80 116 L74 138"/>
+                  <path d="M98 54 L112 70 L128 80 L134 96"/>
+                  <path d="M134 96 L150 108 L164 122 L170 134"/>
+                  <path d="M92 98 L118 110 L140 128 L160 144 L176 168"/>
+                  <path d="M134 96 L160 100 L192 108 L226 104 L248 100"/>
+                  <path d="M228 84 L232 110 L236 138 L230 162 L222 186"/>
+                  <path d="M170 134 L192 132 L212 136 L236 138"/>
+                  <path d="M160 144 L166 170 L176 196 L168 220"/>
+                  <path d="M100 238 L112 214 L136 200 L160 190 L176 196"/>
+                </g>
+                <path d="M40 62 C60 46 90 42 112 46 L96 86 C78 96 60 96 46 88 Z" fill="#e6f1e7" opacity="0.05"/>
+              </g>
+
+              <!-- routes from the capital -->
+              <g fill="none" stroke="#e0ece2" stroke-width="0.7" stroke-dasharray="1.6 2.8" opacity="0.5">
+                <path d="M194 156 Q140 148 86 166"/>
+                <path d="M194 156 Q150 196 120 224"/>
+                <path d="M194 156 Q224 144 256 142"/>
+                <path d="M194 156 Q176 140 158 128"/>
+                <path d="M194 156 Q158 122 124 100"/>
+                <path d="M194 156 Q160 92 118 60"/>
+                <path d="M194 156 Q128 100 64 78"/>
+              </g>
+
+              <!-- capital rings -->
+              <g fill="none" stroke="#dce9df">
+                <circle cx="194" cy="156" r="11" stroke-width="0.7" stroke-dasharray="2 3" opacity="0.55"/>
+                <circle cx="194" cy="156" r="18" stroke-width="0.5" opacity="0.22"/>
+              </g>
+
+              <!-- oil derrick near the Gulf -->
+              <g transform="translate(296 168)" fill="none" stroke="#cfe0d3" stroke-width="0.9" opacity="0.5" stroke-linecap="round">
+                <path d="M0 14 L4 0 L8 14 M1.6 9 H6.4 M2.8 4.5 H5.2 M4 0 V-5 M4 -3 L8 -6"/>
+              </g>
+
+              <!-- dunes -->
+              <path d="M0 280 C50 264 100 272 150 284 C210 294 270 278 360 286 L360 300 L0 300 Z" fill="#04100b" opacity="0.72"/>
+              <path d="M0 286 C70 274 120 286 190 292 C250 297 300 288 360 292 L360 300 L0 300 Z" fill="#020906" opacity="0.8"/>
+
+              <!-- palm watermark -->
+              <g transform="translate(44 286) scale(0.55)" fill="none" stroke="#cfe0d3" stroke-width="1.4" stroke-linecap="round" opacity="0.26">
+                <path d="M0 0 C-1 -12 2 -22 -1 -32"/>
+                <path d="M-1 -32 C-10 -36 -18 -34 -22 -27 M-1 -32 C-8 -28 -12 -22 -13 -15 M-1 -32 C6 -38 14 -38 21 -32 M-1 -32 C8 -30 14 -24 17 -17 M-1 -32 C-3 -40 -1 -46 2 -50"/>
+              </g>
+            </svg>
+            <div class="map-nodes" id="mapNodes"></div>
+          </section>
+
+          <!-- Selected province dossier -->
+          <aside class="region-dossier glass" aria-live="polite" aria-label="Selected province dossier">
+            <span class="rd-dot is-calm" id="rdDot" aria-hidden="true"></span>
+            <div class="rd-id">
+              <span class="rd-name" id="rdName">Riyadh</span>
+              <span class="rd-sub" id="rdSub">Governor Fahad Al-Sudairi</span>
+            </div>
+            <div class="rd-stats">
+              <div class="rd-stat"><span class="rd-lab">Loyalty</span><span class="rd-val" id="rdLoyalty">86%</span></div>
+              <div class="rd-stat"><span class="rd-lab">Unrest</span><span class="rd-val" id="rdUnrest">8%</span></div>
+              <div class="rd-stat"><span class="rd-lab">Garrison</span><span class="rd-val" id="rdGarrison">2,400</span></div>
+            </div>
+          </aside>
+
+          <!-- Royal directives -->
+          <aside class="state-right" aria-label="Royal directives">
+            <div class="dir-head">
+              <span class="dir-mark" aria-hidden="true"></span>
+              <span class="dir-title">Royal Directives</span>
+              <span class="dir-pending" id="dirPending" hidden>Pending</span>
+            </div>
+            <div class="directives" id="directives"></div>
+            <div class="shift-box" aria-label="Projected shift">
+              <div class="shift-head">Projected Shift</div>
+              <div class="shift-grid">
+                <div class="shift-item"><span class="shift-lab">Stability</span><span class="shift-val" id="shiftStability">+0</span></div>
+                <div class="shift-item"><span class="shift-lab">Unrest</span><span class="shift-val" id="shiftUnrest">+0</span></div>
+                <div class="shift-item"><span class="shift-lab">Treasury</span><span class="shift-val" id="shiftTreasury">0.0M</span></div>
+              </div>
+            </div>
+            <button class="apply-btn dir-apply" id="applyBtn" type="button" disabled>Enforce Directives</button>
+          </aside>
+
+          <!-- Footer actions -->
+          <footer class="state-foot">
+            <div class="foot-left">
+              <button class="foot-btn" id="deployBtn" type="button" title="Deploy 500 guards to the selected province (costs 0.4M)">
+                <svg viewBox="0 0 24 24"><use href="#i-guard"/></svg><span>Deploy Guard</span>
+              </button>
+              <button class="foot-btn" id="broadcastBtn" type="button" title="Broadcast a royal address to the nation">
+                <svg viewBox="0 0 24 24"><use href="#i-broadcast"/></svg><span>Broadcast Address</span>
+              </button>
+            </div>
+            <div class="foot-right">
+              <button class="foot-btn" id="overviewBtn" type="button" aria-haspopup="dialog" aria-expanded="false" title="Open internal security overview">
+                <svg viewBox="0 0 24 24"><use href="#i-eye"/></svg><span>Overview</span>
+              </button>
+            </div>
+          </footer>
+        </main>
+
+        <!-- ===== Internal security overview sheet ===== -->
+        <div class="overview-scrim" id="overviewScrim" aria-hidden="true"></div>
+        <section class="overview-sheet" id="overviewSheet" role="dialog" aria-modal="true" aria-labelledby="overviewTitle" aria-hidden="true">
+          <header class="ov-head">
+            <div>
+              <div class="ov-kicker">Ministry of Interior · 14 March 1958</div>
+              <h2 class="ov-title" id="overviewTitle">Internal Security Overview</h2>
+            </div>
+            <button class="round-btn glass ov-close" id="overviewClose" type="button" aria-label="Close overview" title="Close">
+              <svg viewBox="0 0 24 24"><use href="#i-close"/></svg>
+            </button>
+          </header>
+          <div class="ov-tiles">
+            <div class="ov-tile"><span class="ov-val" id="ovProvinces">8</span><span class="ov-lab">Provinces</span></div>
+            <div class="ov-tile"><span class="ov-val" id="ovLoyalty">67%</span><span class="ov-lab">Avg. Loyalty</span></div>
+            <div class="ov-tile"><span class="ov-val" id="ovUnrest">24%</span><span class="ov-lab">National Unrest</span></div>
+            <div class="ov-tile"><span class="ov-val" id="ovGarrison">8,700</span><span class="ov-lab">Garrison Troops</span></div>
+          </div>
+          <div class="ov-subhead ov-cols">
+            <span>Province</span><span>Governor</span><span>Loyalty</span><span>Unrest</span><span>Status</span>
+          </div>
+          <div class="ov-provinces" id="overviewProvinces"></div>
+          <footer class="ov-foot">
+            <span class="ov-note">“A crown is held by the trust of its provinces.”</span>
+            <button class="apply-btn ov-done" id="overviewDone" type="button">Return to Control</button>
+          </footer>
+        </section>
+
+        <!-- ===== Toast ===== -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== Android overlays ===== -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-sig" viewBox="0 0 18 14" fill="currentColor">
+              <rect x="1" y="9" width="2.6" height="4" rx=".6"/>
+              <rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".6"/>
+              <rect x="9.4" y="4" width="2.6" height="9" rx=".6"/>
+              <rect x="13.6" y="1" width="2.6" height="12" rx=".6" opacity=".3"/>
+            </svg>
+            <svg class="sb-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M1.2 4.2a10 10 0 0 1 13.6 0"/>
+              <path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/>
+              <circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="sb-batt"><i></i></span>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+        <div class="gesture" aria-hidden="true"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="state.js"></script>
+</body>
+</html>

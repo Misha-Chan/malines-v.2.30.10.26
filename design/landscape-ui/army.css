@@ -1,0 +1,1147 @@
+/* =========================================================
+   Malines — Army Command (landscape 844×390)
+   Extends styles.css + companies.css
+   ========================================================= */
+
+/* ================= Hero scene ================= */
+
+.army-art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.army-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.army-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    /* bottom fade behind command bar */
+    linear-gradient(to top, rgba(2, 8, 6, 0.92) 0%, rgba(2, 8, 6, 0.5) 6%, rgba(2, 8, 6, 0) 14%),
+    /* top fade behind status bar + HUD */
+    linear-gradient(to bottom, rgba(2, 8, 6, 0.7) 0%, rgba(2, 8, 6, 0.22) 8%, rgba(2, 8, 6, 0) 17%),
+    /* left scrim behind heading + roster */
+    linear-gradient(to right, rgba(2, 8, 6, 0.86) 0%, rgba(2, 8, 6, 0.68) 24%, rgba(2, 8, 6, 0.34) 36%, rgba(2, 8, 6, 0) 49%),
+    /* right scrim behind order of battle column */
+    linear-gradient(to left, rgba(2, 8, 6, 0.9) 0%, rgba(2, 8, 6, 0.7) 13%, rgba(2, 8, 6, 0.34) 24%, rgba(2, 8, 6, 0) 35%);
+}
+
+/* ================= Main canvas ================= */
+
+.army-main {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.army-main > * {
+  pointer-events: auto;
+}
+
+/* ================= Heading ================= */
+
+.army-head {
+  position: absolute;
+  left: 16px;
+  top: 66px;
+  width: 306px;
+  pointer-events: none !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+
+.army-kicker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 9px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.7px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #bdd2c4;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.army-kicker i {
+  width: 4px;
+  height: 4px;
+  flex: none;
+  background: #b3cbbd;
+  transform: rotate(45deg);
+  box-shadow: 0 0 7px rgba(179, 203, 189, 0.55);
+}
+
+.army-title {
+  margin: 1px 0 0;
+  padding: 0 0 2px;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 0.96;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #edf4ee;
+  background: linear-gradient(178deg, #f1f7f1 4%, #c9dccd 38%, #95b19f 70%, #6c8a79 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.6));
+  white-space: nowrap;
+}
+
+.army-tagline {
+  margin: 2px 0 0;
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 10.8px;
+  line-height: 1.15;
+  letter-spacing: 0.005em;
+  color: #bdd1c4;
+  white-space: nowrap;
+}
+
+/* ================= Roster panel ================= */
+
+.roster-panel {
+  position: absolute;
+  left: 14px;
+  top: 121px;
+  width: 276px;
+  height: 235px;
+  padding: 6px;
+  border-radius: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow: hidden;
+  background: rgba(5, 15, 11, 0.8);
+  border: 1px solid rgba(190, 212, 200, 0.2);
+  box-shadow:
+    0 22px 40px -22px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(232, 242, 234, 0.07);
+}
+
+.roster-tabs {
+  display: flex;
+  gap: 4px;
+  height: 24px;
+  flex: none;
+}
+
+.tab-btn {
+  flex: 1;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(190, 212, 200, 0.18);
+  background: rgba(4, 13, 10, 0.56);
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.6px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1;
+  color: #a3bcae;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease), background 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.tab-btn:hover {
+  color: #edf4ee;
+  border-color: rgba(190, 212, 200, 0.45);
+  background: rgba(190, 212, 200, 0.08);
+}
+
+.tab-btn.is-active {
+  background: linear-gradient(180deg, #edf4ee 0%, #cfdfd3 55%, #b3cabc 100%);
+  border-color: rgba(244, 249, 244, 0.92);
+  color: #06130e;
+  font-weight: 700;
+  box-shadow:
+    0 4px 10px -4px rgba(0, 0, 0, 0.7),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.roster-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.roster-list::-webkit-scrollbar {
+  display: none;
+}
+
+.roster-list[hidden] {
+  display: none;
+}
+
+/* ---- soldiers ---- */
+
+.roster-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  height: 16px;
+  padding: 0 5px 0 4px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  text-align: left;
+  color: #b9cfc1;
+  font-family: var(--font-caps);
+  line-height: 1;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.roster-row:hover {
+  background: rgba(190, 212, 200, 0.08);
+  color: #eff5ef;
+}
+
+.roster-row.is-active {
+  background: linear-gradient(90deg, rgba(228, 240, 231, 0.22) 0%, rgba(190, 212, 200, 0.09) 70%, rgba(190, 212, 200, 0.05) 100%);
+  border-color: rgba(236, 245, 237, 0.62);
+  color: #f7fbf7;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 14px -6px rgba(190, 212, 200, 0.4);
+}
+
+.r-level {
+  flex: none;
+  width: 17px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 6.3px;
+  letter-spacing: 0.02em;
+  color: #cfe0d4;
+  font-variant-numeric: tabular-nums;
+}
+
+.roster-row.is-active .r-level {
+  color: #f2f8f2;
+}
+
+.r-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 600;
+  font-size: 6.7px;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.r-tag {
+  flex: none;
+  width: 24px;
+  text-align: right;
+  font-weight: 600;
+  font-size: 5.6px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8aa394;
+}
+
+.roster-row.is-active .r-tag {
+  color: #c0d4c7;
+}
+
+.r-glyph,
+.r-mic {
+  flex: none;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+  color: #a3bcad;
+}
+
+.r-glyph svg,
+.r-mic svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.r-glyph {
+  opacity: 0.8;
+}
+
+.r-mic {
+  color: #d4e3d8;
+}
+
+.roster-row.is-muted .r-mic {
+  color: #6b8476;
+  opacity: 0.7;
+}
+
+.roster-row.is-muted .r-name {
+  color: #8fa898;
+}
+
+.roster-row.is-muted.is-active .r-name {
+  color: #d7e5da;
+}
+
+.roster-row.is-muted.is-active .r-mic {
+  color: #9db6a7;
+  opacity: 0.85;
+}
+
+/* ---- divisions tab ---- */
+
+.division-list {
+  gap: 1.5px;
+}
+
+.division-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 22.8px;
+  padding: 0 6px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background 0.18s var(--ease), border-color 0.18s var(--ease), box-shadow 0.18s var(--ease);
+}
+
+.division-row:hover {
+  background: rgba(190, 212, 200, 0.08);
+}
+
+.division-row.is-active {
+  background: linear-gradient(90deg, rgba(228, 240, 231, 0.18) 0%, rgba(190, 212, 200, 0.06) 100%);
+  border-color: rgba(236, 245, 237, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.division-row.is-reserve {
+  opacity: 0.76;
+}
+
+.division-row.is-reserve.is-active {
+  opacity: 1;
+}
+
+.div-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5px;
+}
+
+.div-name {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #dce9df;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.div-meta {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 5.1px;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #839d8e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.div-meter {
+  flex: none;
+  width: 40px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(190, 212, 200, 0.14);
+  overflow: hidden;
+}
+
+.div-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7c9f8b, #d8e6db);
+}
+
+.div-pct {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 6px;
+  letter-spacing: 0.02em;
+  color: #d5e4d8;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ================= Right column : order of battle ================= */
+
+.army-right {
+  position: absolute;
+  right: 14px;
+  top: 68px;
+  width: 184px;
+  display: flex;
+  flex-direction: column;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
+}
+
+/* ---- next deployment ---- */
+
+.next-card {
+  flex: none;
+}
+
+.next-top {
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  gap: 7px;
+  height: 10px;
+}
+
+.next-label {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.3px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #b6ccbe;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.next-time {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: #eff5ef;
+  line-height: 1;
+  min-width: 15px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.next-body {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 1px;
+}
+
+.next-numbers {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1px;
+  min-width: 0;
+}
+
+.next-count {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 23px;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  color: #f0f6f1;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.next-sub {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 9.8px;
+  line-height: 1;
+  color: #b9cfc1;
+  white-space: nowrap;
+}
+
+.next-sub .live-dot {
+  width: 4px;
+  height: 4px;
+  margin-right: 1px;
+}
+
+.next-dots {
+  display: inline-flex;
+  margin-left: -2px;
+}
+
+.next-dots i {
+  font-style: normal;
+  opacity: 0.25;
+  animation: dotPulse 1.35s ease-in-out infinite;
+}
+
+.next-dots i:nth-child(2) { animation-delay: 0.22s; }
+.next-dots i:nth-child(3) { animation-delay: 0.44s; }
+
+@keyframes dotPulse {
+  0%, 100% { opacity: 0.25; }
+  40% { opacity: 1; }
+}
+
+.next-emblem {
+  flex: none;
+  width: 27px;
+  height: 27px;
+  margin: 3px 4px 2px 1px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  color: #eff6f0;
+  background: linear-gradient(150deg, rgba(214, 229, 218, 0.24) 0%, rgba(90, 116, 101, 0.2) 60%, rgba(34, 54, 43, 0.42) 100%);
+  border: 1px solid rgba(218, 233, 222, 0.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 6px 12px -7px rgba(0, 0, 0, 0.85);
+}
+
+.next-emblem svg {
+  width: 19px;
+  height: 19px;
+  transform: rotate(-45deg);
+  display: block;
+}
+
+.army-rule {
+  height: 1px;
+  margin: 8px 0 7px;
+  flex: none;
+  background: linear-gradient(to right, rgba(190, 212, 200, 0) 0%, rgba(190, 212, 200, 0.3) 20%, rgba(190, 212, 200, 0.24) 78%, rgba(190, 212, 200, 0) 100%);
+}
+
+/* ---- officer profile ---- */
+
+.officer-card {
+  flex: none;
+}
+
+.off-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.off-id {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 1px;
+}
+
+.off-name {
+  font-family: var(--font-quote);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.05;
+  letter-spacing: 0.005em;
+  color: #f0f6f1;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.off-tag {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 5.8px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a8c0b1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.insignia-box {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  color: #eff6f0;
+  background: linear-gradient(155deg, rgba(208, 225, 213, 0.26) 0%, rgba(119, 147, 130, 0.2) 50%, rgba(41, 62, 50, 0.5) 100%);
+  border: 1px solid rgba(220, 234, 224, 0.58);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 1px rgba(7, 19, 14, 0.35),
+    0 6px 12px -7px rgba(0, 0, 0, 0.85);
+}
+
+.insignia-box svg {
+  width: 24px;
+  height: 24px;
+  display: block;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
+}
+
+.rank-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 5px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.3px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #b9cfc1;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.rank-tick {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  background: #cfe0d3;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(207, 224, 211, 0.45);
+}
+
+.rank-line {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 1px;
+}
+
+.rank-level {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 0.9;
+  letter-spacing: 0;
+  color: #edf4ee;
+  background: linear-gradient(178deg, #f6faf6 6%, #d1e0d5 56%, #9db8a7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 7px rgba(0, 0, 0, 0.55));
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-glyph {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 26px;
+  height: 22px;
+  margin-bottom: 1px;
+  color: #c6d9cb;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.6));
+}
+
+.rank-glyph svg {
+  width: 26px;
+  height: 22px;
+  display: block;
+}
+
+.xp-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 5px;
+}
+
+.xp-bar {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(190, 212, 200, 0.15);
+  overflow: hidden;
+}
+
+.xp-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #7c9f8b 0%, #dce9df 100%);
+  box-shadow: 0 0 8px rgba(190, 212, 200, 0.3);
+  transition: width 0.35s var(--ease);
+}
+
+.xp-text {
+  flex: none;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.1px;
+  letter-spacing: 0.05em;
+  color: #d2e1d6;
+  white-space: nowrap;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- session stats ---- */
+
+.stats-card {
+  flex: none;
+}
+
+.stats-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 5px;
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 6.5px;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: #c1d5c8;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.stats-title > span {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  font-size: 0;
+  line-height: 0;
+  letter-spacing: 0;
+  color: transparent;
+  background: #cfe0d3;
+  transform: rotate(45deg);
+  box-shadow: 0 0 6px rgba(207, 224, 211, 0.4);
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 16px;
+  row-gap: 7px;
+}
+
+.sstat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.s-val {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 14.5px;
+  line-height: 1;
+  letter-spacing: 0.015em;
+  color: #f1f7f1;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.s-lab {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 5.7px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #a6beaf;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* ================= Bottom command bar ================= */
+
+.army-foot {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.foot-left,
+.foot-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.foot-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 17px;
+  padding: 1px 4px;
+  margin: -1px -4px;
+  border-radius: 5px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.2px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #dbe8de;
+  white-space: nowrap;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  transition: color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.foot-btn svg {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  color: #e0ece2;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.foot-btn:hover {
+  color: #ffffff;
+  background: rgba(190, 212, 200, 0.12);
+}
+
+.foot-btn:active {
+  transform: translateY(0.5px);
+}
+
+.foot-btn.is-off {
+  color: #93ad9f;
+}
+
+.foot-btn.is-off svg {
+  color: #93ad9f;
+  opacity: 0.8;
+}
+
+#overviewBtn svg {
+  color: #d9e8dd;
+}
+
+/* ================= Army overview sheet ================= */
+
+.overview-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  background: rgba(2, 8, 6, 0.64);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.25s var(--ease), visibility 0.25s;
+}
+
+.overview-scrim.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.overview-sheet {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 36;
+  width: 512px;
+  max-width: calc(100% - 28px);
+  padding: 13px 15px 11px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  background: rgba(6, 17, 13, 0.94);
+  border: 1px solid rgba(190, 212, 200, 0.24);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.85),
+    inset 0 1px 0 rgba(232, 242, 234, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, -46%) scale(0.97);
+  transition: opacity 0.25s var(--ease), transform 0.28s var(--ease), visibility 0.28s;
+}
+
+.overview-sheet.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ov-kicker {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.3px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #93ad9e;
+  line-height: 1;
+}
+
+.ov-title {
+  margin: 3px 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 22px;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #eef5ef;
+}
+
+.ov-close {
+  width: 26px;
+  height: 26px;
+}
+
+.ov-close svg {
+  width: 11px;
+  height: 11px;
+}
+
+.ov-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.ov-tile {
+  padding: 7px 8px 6px;
+  border-radius: 9px;
+  border: 1px solid rgba(190, 212, 200, 0.13);
+  background: rgba(190, 212, 200, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ov-val {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: #eef5ef;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-lab {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 5.6px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #93ad9e;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ov-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #9db5a6;
+  line-height: 1;
+}
+
+.ov-divisions {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ov-div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 74px 108px 34px;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+}
+
+.ov-div-name {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 6.8px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #dce9df;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
+}
+
+.ov-div-troops {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 5.8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8ea89a;
+  text-align: right;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.ov-div-bar {
+  height: 4px;
+  border-radius: 4px;
+  background: rgba(190, 212, 200, 0.14);
+  overflow: hidden;
+}
+
+.ov-div-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7c9f8b, #dce9df);
+}
+
+.ov-div-pct {
+  font-family: var(--font-caps);
+  font-weight: 700;
+  font-size: 6.6px;
+  letter-spacing: 0.03em;
+  color: #dce9df;
+  text-align: right;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.ov-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.ov-note {
+  font-family: var(--font-quote);
+  font-style: italic;
+  font-weight: 500;
+  font-size: 10.6px;
+  line-height: 1.1;
+  color: #a2bbac;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ov-done {
+  flex: none;
+  height: 25px;
+  padding: 0 11px;
+  font-size: 6.4px;
+}
+
+/* ================= Instant / reduced motion ================= */
+
+body.instant .tab-btn,
+body.instant .roster-row,
+body.instant .division-row,
+body.instant .foot-btn,
+body.instant .xp-bar i,
+body.instant .overview-sheet,
+body.instant .overview-scrim {
+  transition: none !important;
+}
+
+body.instant .live-dot,
+body.instant .next-dots i {
+  animation: none !important;
+}
+
+body.instant .next-dots i {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot,
+  .next-dots i {
+    animation: none;
+  }
+
+  .next-dots i {
+    opacity: 1;
+  }
+}
+
+/* ---- countdown ready state ---- */
+
+.next-card.is-ready .next-sub {
+  color: #f2f8f3;
+}
+
+.next-card.is-ready .next-time {
+  color: #f7fbf7;
+  text-shadow: 0 0 10px rgba(210, 230, 216, 0.65);
+}
+
+.next-card.is-ready .live-dot {
+  background: #eef6ef;
+  box-shadow: 0 0 8px rgba(238, 246, 239, 0.8);
+}

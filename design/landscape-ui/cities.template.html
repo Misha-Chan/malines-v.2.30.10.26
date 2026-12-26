@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050a08" />
+  <title>Malines — Riyadh</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="companies.css" />
+  <link rel="stylesheet" href="cities.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+
+        <!-- ===== Scene / background art ===== -->
+        <div class="scene co-scene" aria-hidden="true">
+          <div class="scene-img"></div>
+          <div class="scene-fog fog-a"></div>
+          <div class="scene-fog fog-b"></div>
+          <div class="scene-grade"></div>
+          <div class="scene-grain"></div>
+        </div>
+
+        <!-- ===== Icon sprite ===== -->
+        <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5M11 6l-6 6 6 6"/>
+            </symbol>
+            <symbol id="i-city" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V8l4-2v15M9 21V11l4-2.5V21M13 21V9l5-2v14"/>
+              <path d="M6.4 10.4h.01M6.4 13.6h.01M6.4 16.8h.01M11 13h.01M11 16.4h.01M15.4 11.6h.01M15.4 14.8h.01M15.4 18h.01"/>
+            </symbol>
+            <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.2"/>
+              <path d="M2.8 19c.5-3.4 3-5.2 6.2-5.2s5.7 1.8 6.2 5.2"/>
+              <path d="M16 5.3a3.2 3.2 0 0 1 0 6.1M17.6 13.9c2 .6 3.3 2.3 3.7 5.1"/>
+            </symbol>
+            <symbol id="i-approval" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3.2l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>
+            </symbol>
+            <symbol id="i-coins" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="12" cy="6" rx="7" ry="3"/>
+              <path d="M5 6v5c0 1.66 3.13 3 7 3s7-1.34 7-3V6"/>
+              <path d="M5 11v5c0 1.66 3.13 3 7 3s7-1.34 7-3v-5"/>
+            </symbol>
+            <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/>
+            </symbol>
+            <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.8l8 4.4v9.6l-8 4.4-8-4.4V7.2z"/>
+              <path d="M4.2 7.4L12 11.8l7.8-4.4M12 11.8V21"/>
+            </symbol>
+            <symbol id="i-map" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 6.2l5.6-2.4 6.8 2.2L21 3.8v14l-5.6 2.4-6.8-2.2L3 20.2z"/>
+              <path d="M8.6 3.8v14M15.4 6v14"/>
+            </symbol>
+            <symbol id="i-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 20l4.2-1 10.6-10.6a2.1 2.1 0 0 0-3-3L5.2 16z"/>
+              <path d="M14.4 6.6l3 3"/>
+            </symbol>
+            <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </symbol>
+          </defs>
+        </svg>
+
+        <!-- ===== HUD ===== -->
+        <header class="co-hud">
+          <div class="hud-left">
+            <a class="round-btn glass" href="mapview" aria-label="Back to map" title="Back to map">
+              <svg viewBox="0 0 24 24"><use href="#i-back"/></svg>
+            </a>
+            <div class="page-chip glass">
+              <span class="seal" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-city"/></svg></span>
+              <div class="page-text">
+                <div class="page-kicker">City Administration</div>
+                <div class="page-name" id="pageCityName">Riyadh</div>
+              </div>
+            </div>
+            <div class="date-chip glass" title="Current date">
+              <span class="date-text">14 March 1958</span>
+            </div>
+          </div>
+
+          <div class="hud-right">
+            <div class="res-chip glass" title="City population">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-users"/></svg></span>
+              <span class="res-body"><span class="res-label">Citizens</span><span class="res-value" id="hudPop">214K</span></span>
+            </div>
+            <div class="res-chip glass" title="Public approval">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-approval"/></svg></span>
+              <span class="res-body"><span class="res-label">Approval</span><span class="res-value" id="hudApproval">71%</span></span>
+            </div>
+            <div class="res-chip glass" title="Treasury">
+              <span class="res-ico"><svg viewBox="0 0 24 24"><use href="#i-coins"/></svg></span>
+              <span class="res-body"><span class="res-label">Treasury</span><span class="res-value" id="hudTreasury">48.2M</span></span>
+            </div>
+            <button class="round-btn glass" id="fullBtn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24"><use href="#i-full"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- ===== Main ===== -->
+        <main class="co-main cities-main">
+
+          <!-- City viewport: 3D / 2D -->
+          <section class="viewport glass" id="viewport" data-view="3d" aria-label="Riyadh city view">
+            <div class="viewport-toolbar">
+              <div class="view-toggle" role="group" aria-label="View mode">
+                <button class="view-btn is-active" type="button" data-view="3d" aria-pressed="true">
+                  <svg viewBox="0 0 24 24"><use href="#i-cube"/></svg><span>3D City</span>
+                </button>
+                <button class="view-btn" type="button" data-view="2d" aria-pressed="false">
+                  <svg viewBox="0 0 24 24"><use href="#i-map"/></svg><span>2D Map</span>
+                </button>
+              </div>
+              <div class="view-chip glass">
+                <i class="live-dot" aria-hidden="true"></i>
+                <span id="viewChip">Riyadh · Dusk</span>
+              </div>
+            </div>
+
+            <!-- 3D isometric city -->
+            <svg class="city-svg svg-3d" id="city3d" viewBox="0 0 514 294" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Isometric view of Riyadh">
+              <defs>
+                <linearGradient id="sky3d" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#04100c"/>
+                  <stop offset=".52" stop-color="#0b1e17"/>
+                  <stop offset="1" stop-color="#183227"/>
+                </linearGradient>
+                <radialGradient id="horizonGlow" cx=".5" cy=".55" r=".62">
+                  <stop offset="0" stop-color="#6a9d86" stop-opacity=".42"/>
+                  <stop offset=".5" stop-color="#2f5f4a" stop-opacity=".18"/>
+                  <stop offset="1" stop-color="#0a1812" stop-opacity="0"/>
+                </radialGradient>
+                <linearGradient id="groundGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#1c372a"/>
+                  <stop offset=".55" stop-color="#10231a"/>
+                  <stop offset="1" stop-color="#08140f"/>
+                </linearGradient>
+                <linearGradient id="fgFade" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#04100c" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#030b08" stop-opacity=".62"/>
+                </linearGradient>
+                <filter id="softBlur" x="-30%" y="-30%" width="160%" height="160%">
+                  <feGaussianBlur stdDeviation="1.6"/>
+                </filter>
+              </defs>
+              <!--CITY3D-->
+              <g id="cars3d" pointer-events="none"></g>
+              <g id="npcs3d"></g>
+            </svg>
+
+            <!-- 2D city map -->
+            <svg class="city-svg svg-2d" id="city2d" viewBox="0 0 514 294" preserveAspectRatio="xMidYMid slice" role="img" aria-label="2D plan of Riyadh">
+              <defs>
+                <linearGradient id="mapBg" x1="0" y1="0" x2=".65" y2="1">
+                  <stop offset="0" stop-color="#0d1f18"/>
+                  <stop offset=".55" stop-color="#081511"/>
+                  <stop offset="1" stop-color="#050e0b"/>
+                </linearGradient>
+                <filter id="selGlow2d" x="-15%" y="-15%" width="130%" height="130%">
+                  <feGaussianBlur stdDeviation="2.2" result="b"/>
+                  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+              <!--CITY2D-->
+              <g id="npcs2d"></g>
+            </svg>
+
+            <div class="vp-vignette" aria-hidden="true"></div>
+
+            <!-- Citizen dossier -->
+            <aside class="citizen-card glass is-open" id="citizenCard" aria-label="Citizen details">
+              <button class="cc-close" id="ccClose" type="button" aria-label="Close citizen details" title="Close">
+                <svg viewBox="0 0 24 24"><use href="#i-close"/></svg>
+              </button>
+              <div class="cc-top">
+                <span class="cc-avatar" id="ccAvatar" aria-hidden="true"></span>
+                <div class="cc-who">
+                  <b id="ccName">Fahad Al-Qahtani</b>
+                  <span id="ccRole">Civil Engineer · Al-Olaya</span>
+                </div>
+              </div>
+              <p class="cc-quote" id="ccQuote">“The new road will cut my commute in half.”</p>
+              <div class="cc-meters">
+                <div class="cc-meter"><i>Trust</i><span class="bar"><b id="ccTrustBar" style="width:78%"></b></span><em id="ccTrustVal">78%</em></div>
+                <div class="cc-meter"><i>Needs</i><span class="bar"><b id="ccNeedsBar" style="width:64%"></b></span><em id="ccNeedsVal">64%</em></div>
+              </div>
+            </aside>
+
+            <!-- Nearby citizens -->
+            <button class="citizen-pill glass" id="citizenPill" type="button" aria-label="View nearby citizens" title="Nearby citizens">
+              <span class="pill-avs" id="pillAvatars" aria-hidden="true"></span>
+              <span class="pill-text"><b id="pillCount">6 nearby</b><em>Tap a citizen</em></span>
+            </button>
+
+            <div class="view-hint" id="viewHint">Click a district or a citizen</div>
+          </section>
+
+          <!-- City details & district editor -->
+          <aside class="panel city-panel glass" aria-label="City details and district editor">
+            <div class="panel-head city-head">
+              <div class="city-title-wrap" id="cityTitleWrap">
+                <div class="panel-kicker">City Details</div>
+                <h2 class="panel-title" id="cityTitle">Riyadh</h2>
+              </div>
+              <button class="icon-chip" id="renameCityBtn" type="button" aria-label="Rename city" title="Rename city">
+                <svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>
+              </button>
+            </div>
+
+            <div class="city-stats">
+              <div class="stat"><span class="stat-label">Population</span><b class="stat-value" id="statPop">214,380</b></div>
+              <div class="stat"><span class="stat-label">Approval</span><b class="stat-value" id="statApproval">71%</b></div>
+              <div class="stat"><span class="stat-label">Unrest</span><b class="stat-value warn" id="statUnrest">20%</b></div>
+            </div>
+
+            <div class="district-chips" id="districtChips" role="tablist" aria-label="Districts">
+              <button class="d-chip" type="button" role="tab" data-district-chip="sinaiyah" aria-selected="false">Sinaiyah</button>
+              <button class="d-chip is-active" type="button" role="tab" data-district-chip="olaya" aria-selected="true">Olaya</button>
+              <button class="d-chip" type="button" role="tab" data-district-chip="batha" aria-selected="false">Batha</button>
+              <button class="d-chip" type="button" role="tab" data-district-chip="hukm" aria-selected="false">Hukm</button>
+              <button class="d-chip" type="button" role="tab" data-district-chip="malaz" aria-selected="false">Malaz</button>
+            </div>
+
+            <div class="district-card" id="districtCard">
+              <div class="district-head">
+                <div class="district-title-wrap" id="districtTitleWrap">
+                  <span class="district-kicker" id="distType">Business · North-East</span>
+                  <h3 class="district-title" id="distName">Al-Olaya</h3>
+                </div>
+                <button class="icon-chip sm" id="renameDistrictBtn" type="button" aria-label="Rename district" title="Rename district">
+                  <svg viewBox="0 0 24 24"><use href="#i-pencil"/></svg>
+                </button>
+                <span class="district-pop" id="distPop">48,200</span>
+              </div>
+
+              <div class="meter-grid">
+                <div class="meter">
+                  <span class="meter-label">Approval</span>
+                  <span class="bar"><b id="distApprovalBar" style="width:78%"></b></span>
+                  <em id="distApprovalVal">78%</em>
+                </div>
+                <div class="meter unrest">
+                  <span class="meter-label">Unrest</span>
+                  <span class="bar"><b id="distUnrestBar" style="width:16%"></b></span>
+                  <em id="distUnrestVal">16%</em>
+                </div>
+              </div>
+
+              <div class="edit-row">
+                <span class="field-label">Budget</span>
+                <div class="segmented budget-seg" role="group" aria-label="District budget">
+                  <button class="seg-btn budget-btn" type="button" data-budget="low" aria-pressed="false">Low</button>
+                  <button class="seg-btn budget-btn is-active" type="button" data-budget="standard" aria-pressed="true">Standard</button>
+                  <button class="seg-btn budget-btn" type="button" data-budget="high" aria-pressed="false">High</button>
+                </div>
+                <span class="budget-amount" id="budgetAmount">0.8M</span>
+              </div>
+
+              <div class="edit-row">
+                <span class="field-label">Priority</span>
+                <div class="priority-chips" role="group" aria-label="District priority">
+                  <button class="prio-btn is-active" type="button" data-priority="roads" aria-pressed="true">Roads</button>
+                  <button class="prio-btn" type="button" data-priority="water" aria-pressed="false">Water</button>
+                  <button class="prio-btn" type="button" data-priority="security" aria-pressed="false">Security</button>
+                </div>
+              </div>
+
+              <div class="edit-foot">
+                <span class="edit-note" id="editNote">No pending changes</span>
+                <button class="apply-btn" id="applyBtn" type="button" disabled>Apply Changes</button>
+              </div>
+            </div>
+          </aside>
+        </main>
+
+        <!-- ===== Toast ===== -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== Android overlays ===== -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-sig" viewBox="0 0 18 14" fill="currentColor">
+              <rect x="1" y="9" width="2.6" height="4" rx=".6"/>
+              <rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".6"/>
+              <rect x="9.4" y="4" width="2.6" height="9" rx=".6"/>
+              <rect x="13.6" y="1" width="2.6" height="12" rx=".6" opacity=".3"/>
+            </svg>
+            <svg class="sb-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M1.2 4.2a10 10 0 0 1 13.6 0"/>
+              <path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/>
+              <circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="sb-batt"><i></i></span>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+        <div class="gesture" aria-hidden="true"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="cities.js"></script>
+</body>
+</html>

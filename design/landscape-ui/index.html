@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#050a08" />
+  <title>Malines — Home</title>
+  <link rel="stylesheet" href="fonts/fonts.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="shell.css" />
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <div class="stage" id="stage">
+    <div class="device" id="device">
+      <div class="screen" id="screen">
+
+        <!-- ===== Scene / background art ===== -->
+        <div class="scene" aria-hidden="true">
+          <div class="scene-img"></div>
+          <div class="scene-fog fog-a"></div>
+          <div class="scene-fog fog-b"></div>
+          <div class="scene-grade"></div>
+          <div class="scene-grain"></div>
+        </div>
+
+        <!-- ===== Home screen ===== -->
+        <main class="home" id="home">
+
+          <div class="home-utils">
+            <button class="util-btn" id="soundBtn" type="button" aria-label="Mute sound" aria-pressed="false" title="Sound">
+              <svg class="ico-on" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.4v5.2h3.4l4.6 3.6V5.8L7.4 9.4H4z"/>
+                <path d="M15.4 9.2a4.2 4.2 0 0 1 0 5.6M18 6.6a7.8 7.8 0 0 1 0 10.8"/>
+              </svg>
+              <svg class="ico-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 9.4v5.2h3.4l4.6 3.6V5.8L7.4 9.4H4z"/>
+                <path d="M16 9.5l5 5M21 9.5l-5 5"/>
+              </svg>
+            </button>
+            <button class="util-btn" id="fullBtn" type="button" aria-label="Enter fullscreen" title="Fullscreen">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 9.5v-5h5M19.5 9.5v-5h-5M4.5 14.5v5h5M19.5 14.5v5h-5"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="home-col">
+            <div class="eyebrow reveal" style="--d:.05s">
+              <span class="eyebrow-text">A Game of Alternate History</span>
+              <span class="eyebrow-line"></span>
+            </div>
+
+            <h1 class="title reveal" style="--d:.14s">Malines</h1>
+
+            <p class="tagline reveal" style="--d:.24s">History is not a single line.</p>
+
+            <div class="rule reveal" style="--d:.32s" aria-hidden="true"><i></i></div>
+
+            <nav class="menu" aria-label="Main menu">
+              <button class="menu-item active reveal" style="--d:.4s" type="button" data-action="new" data-toast="New game · choosing a nation comes next">
+                <i class="sig" aria-hidden="true"></i>
+                <span class="label">New Game</span>
+                <span class="meta">1900</span>
+              </button>
+              <button class="menu-item reveal" style="--d:.46s" type="button" data-action="continue" data-toast="No saved game yet">
+                <i class="sig" aria-hidden="true"></i>
+                <span class="label">Continue</span>
+                <span class="meta">No save found</span>
+              </button>
+              <button class="menu-item reveal" style="--d:.52s" type="button" data-action="settings" data-toast="Settings screen coming soon">
+                <i class="sig" aria-hidden="true"></i>
+                <span class="label">Settings</span>
+              </button>
+              <button class="menu-item reveal" style="--d:.58s" type="button" data-action="quit" data-toast="The app will close after confirmation">
+                <i class="sig" aria-hidden="true"></i>
+                <span class="label">Quit</span>
+              </button>
+            </nav>
+          </div>
+
+          <footer class="home-foot">
+            <span class="foot-copy">© 2026 Malines</span>
+            <i class="foot-sep" aria-hidden="true"></i>
+            <span class="foot-version">Version <bdi dir="ltr">0.1.0</bdi> · Prototype</span>
+          </footer>
+        </main>
+
+        <!-- ===== Toast ===== -->
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+        <!-- ===== Android overlays ===== -->
+        <div class="statusbar" aria-hidden="true">
+          <span class="sb-time">21:41</span>
+          <span class="sb-icons">
+            <svg class="sb-sig" viewBox="0 0 18 14" fill="currentColor">
+              <rect x="1" y="9" width="2.6" height="4" rx=".6"/>
+              <rect x="5.2" y="6.5" width="2.6" height="6.5" rx=".6"/>
+              <rect x="9.4" y="4" width="2.6" height="9" rx=".6"/>
+              <rect x="13.6" y="1" width="2.6" height="12" rx=".6" opacity=".3"/>
+            </svg>
+            <svg class="sb-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M1.2 4.2a10 10 0 0 1 13.6 0"/>
+              <path d="M3.7 6.8a6.3 6.3 0 0 1 8.6 0"/>
+              <circle cx="8" cy="10" r="1.25" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="sb-batt"><i></i></span>
+          </span>
+        </div>
+        <div class="cutout" aria-hidden="true"></div>
+        <div class="gesture" aria-hidden="true"></div>
+
+      </div>
+    </div>
+  </div>
+
+  <script src="shell.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

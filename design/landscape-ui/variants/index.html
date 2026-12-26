@@ -1,0 +1,1085 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Malines — أربعة اتجاهات بصرية</title>
+  <link rel="stylesheet" href="../fonts/fonts.css" />
+  <style>
+    :root {
+      --bg: #131210;
+      --panel: #1e1b17;
+      --panel-2: #25211c;
+      --line: rgba(244, 237, 223, 0.1);
+      --line-2: rgba(244, 237, 223, 0.2);
+      --text: #f4eddf;
+      --muted: #b7ad9c;
+      --dim: #8a8172;
+      --terra: #e9764d;
+      --sage: #9dbb9b;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+      --pad: clamp(16px, 3vw, 40px);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    .bg-decor {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(900px 480px at 88% -8%, rgba(233, 118, 77, 0.17), transparent 66%),
+        radial-gradient(760px 520px at 0% 34%, rgba(127, 230, 214, 0.07), transparent 66%),
+        radial-gradient(900px 560px at 55% 112%, rgba(31, 67, 217, 0.13), transparent 66%),
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 100% 46px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px) 0 0 / 46px 100%;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; }
+    :focus-visible { outline: 2px solid #f0a073; outline-offset: 2px; }
+
+    .wrap {
+      width: min(1440px, 100%);
+      margin-inline: auto;
+      padding-inline: var(--pad);
+    }
+
+    /* ================= Header ================= */
+    .top { padding: 30px 0 26px; }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brandline { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .mark {
+      font-family: 'Metal Mania', 'El Messiri', serif;
+      font-size: 34px;
+      line-height: 1;
+      color: var(--text);
+      letter-spacing: 0.02em;
+      text-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+    }
+    .kicker {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      border-inline-start: 1px solid var(--line-2);
+      padding-inline-start: 14px;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+    }
+    .top-nav a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line-2);
+      font-size: 13px;
+      font-weight: 700;
+      color: #ddd3c1;
+      text-decoration: none;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+    .top-nav a:hover { background: var(--text); color: #1a1714; border-color: transparent; }
+    .top-nav svg { width: 14px; height: 14px; }
+
+    h1 {
+      font-family: 'El Messiri', 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: clamp(30px, 3.7vw, 52px);
+      line-height: 1.28;
+      margin: 20px 0 10px;
+      letter-spacing: -0.01em;
+      max-width: 20ch;
+      text-wrap: balance;
+    }
+    h1 .hl {
+      background: linear-gradient(100deg, #f6c09b 0%, #ec7f52 55%, #e2683f 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .lede {
+      margin: 0;
+      max-width: 880px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+      text-wrap: pretty;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 20px;
+    }
+    .legend-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 5px 13px 5px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: #ddd3c1;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.2s var(--ease), background 0.2s;
+    }
+    .legend-btn:hover { border-color: var(--c); background: rgba(255, 255, 255, 0.06); transform: translateY(-1px); }
+    .lg-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--c);
+      color: #17140f;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1;
+    }
+    .lg-en {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      letter-spacing: 0.11em;
+      color: var(--dim);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    /* ================= Sticky screen bar ================= */
+    .screenbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(17, 16, 14, 0.9);
+      -webkit-backdrop-filter: blur(18px) saturate(1.2);
+      backdrop-filter: blur(18px) saturate(1.2);
+      border-block: 1px solid var(--line);
+      box-shadow: 0 14px 34px -22px rgba(0, 0, 0, 0.9);
+    }
+    .sb-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 0 9px;
+      flex-wrap: wrap;
+    }
+    .sb-label {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ece2d0;
+      line-height: 1.4;
+    }
+    .sb-label i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--terra);
+      box-shadow: 0 0 0 3px rgba(233, 118, 77, 0.18);
+    }
+    .screens {
+      display: flex;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line);
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .screens::-webkit-scrollbar { display: none; }
+    .sbtn {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 0;
+      background: transparent;
+      color: #b9ae9c;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.4;
+      padding: 7px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s;
+    }
+    .sbtn i {
+      font-style: normal;
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      opacity: 0.55;
+    }
+    .sbtn:hover { color: var(--text); background: rgba(255, 255, 255, 0.06); }
+    .sbtn.is-active {
+      background: #f4eddf;
+      color: #1a1714;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+    .sbtn.is-active i { opacity: 1; color: #b4532a; }
+    .sb-status {
+      margin-inline-start: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .sb-status b { color: var(--text); font-weight: 800; }
+    .sb-reset {
+      border: 1px solid var(--line-2);
+      background: transparent;
+      color: #ddd3c1;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      line-height: 1.6;
+      transition: background 0.18s, color 0.18s, border-color 0.18s;
+    }
+    .sb-reset:hover { background: var(--text); color: #1a1714; border-color: transparent; }
+    .sb-hint {
+      margin: 0;
+      padding: 0 0 11px;
+      display: flex;
+      gap: 7px;
+      align-items: flex-start;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #b9ae9c;
+    }
+    .sb-hint::before {
+      content: '✦';
+      color: var(--terra);
+      flex: none;
+      font-size: 11px;
+      line-height: 1.85;
+    }
+    .sb-hint b { color: #f0e5d2; font-weight: 800; }
+
+    /* ================= Grid head ================= */
+    .grid-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      flex-wrap: wrap;
+      margin: 24px 0 14px;
+    }
+    .grid-head h2 {
+      margin: 0;
+      font-family: 'El Messiri', 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1.4;
+      letter-spacing: -0.005em;
+    }
+    .grid-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .grid-note i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #93c793;
+      box-shadow: 0 0 0 4px rgba(147, 199, 147, 0.14);
+      animation: pulse 2.2s ease-in-out infinite;
+    }
+
+    /* ================= Cards ================= */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+      align-items: stretch;
+    }
+    .card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #211e1a 0%, #1a1714 100%);
+      overflow: hidden;
+      scroll-margin-top: 140px;
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s var(--ease);
+    }
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      inset-inline: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c) 50%, transparent);
+      opacity: 0.5;
+      transition: opacity 0.25s;
+      pointer-events: none;
+    }
+    .card:hover { border-color: rgba(244, 237, 223, 0.2); }
+    .card.is-chosen {
+      border-color: var(--c);
+      background: linear-gradient(180deg, #26221d 0%, #1b1815 100%);
+      box-shadow: 0 0 0 1px var(--c), 0 30px 64px -34px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    .card.is-chosen::before { opacity: 1; }
+
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .letter {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: var(--c);
+      color: #17130e;
+      font-family: 'Cinzel', serif;
+      font-weight: 700;
+      font-size: 23px;
+      line-height: 1;
+      box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 8px 20px -10px var(--glow);
+    }
+    .titles { flex: 1; min-width: 0; }
+    .titles h2 {
+      margin: 0;
+      font-family: 'El Messiri', 'Cairo', sans-serif;
+      font-weight: 700;
+      font-size: 25px;
+      line-height: 1.3;
+      color: var(--text);
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 2px 10px;
+    }
+    .titles h2 small {
+      font-family: 'Cinzel', serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .tagline {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .badge {
+      display: none;
+      flex: none;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--c);
+      color: #17130e;
+      font-size: 11.5px;
+      font-weight: 800;
+      line-height: 1.5;
+      white-space: nowrap;
+      box-shadow: 0 8px 18px -10px var(--glow);
+    }
+    .badge svg { width: 12px; height: 12px; }
+    .card.is-chosen .badge { display: inline-flex; }
+
+    .frame-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-inline: 4px;
+      margin-bottom: -5px;
+    }
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #d3c9b7;
+      line-height: 1.5;
+    }
+    .live i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 0 3px var(--glow);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    .res {
+      font-family: 'Cinzel', serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--dim);
+      direction: ltr;
+    }
+    .frame {
+      position: relative;
+      padding: 7px;
+      border-radius: 17px;
+      background: var(--bezel);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 36px -20px rgba(0, 0, 0, 0.9);
+    }
+    .viewport {
+      position: relative;
+      aspect-ratio: 844 / 390;
+      border-radius: 11px;
+      overflow: hidden;
+      background: #08080a;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55);
+    }
+    .viewport iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 844px;
+      height: 390px;
+      border: 0;
+      display: block;
+      transform-origin: 0 0;
+      background: #0b0b0c;
+    }
+    .frame.is-loading .viewport::before {
+      content: '';
+      position: absolute;
+      z-index: 3;
+      top: 50%;
+      left: 50%;
+      width: 24px;
+      height: 24px;
+      margin: -12px 0 0 -12px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      border-top-color: var(--c);
+      animation: spin 0.7s linear infinite;
+    }
+
+    .desc {
+      margin: 1px 0 0;
+      font-size: 13.5px;
+      line-height: 1.8;
+      color: #cbc1ae;
+      text-wrap: pretty;
+    }
+    .traits {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 4px;
+    }
+    .traits li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #dcd2c0;
+    }
+    .traits li::before {
+      content: '';
+      flex: none;
+      width: 5px;
+      height: 5px;
+      margin-top: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+    .palette {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: rgba(8, 7, 6, 0.36);
+      border: 1px solid var(--line);
+    }
+    .pal-label { font-size: 11.5px; color: var(--dim); font-weight: 600; line-height: 1.5; }
+    .swatches { display: flex; align-items: center; gap: 5px; direction: ltr; }
+    .sw {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.14);
+    }
+    .best {
+      margin-inline-start: auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #d9cfbd;
+      line-height: 1.6;
+    }
+    .best span { color: var(--dim); font-weight: 500; }
+
+    .card-foot {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+    .choose {
+      flex: 1;
+      min-width: 0;
+      height: 43px;
+      padding: 0 12px;
+      border-radius: 13px;
+      border: 1px solid var(--line-2);
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+      font-family: 'Cairo', sans-serif;
+      font-weight: 800;
+      font-size: 13.5px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, transform 0.15s var(--ease);
+    }
+    .choose svg { width: 15px; height: 15px; flex: none; }
+    .choose:hover { border-color: var(--c); color: var(--c); background: rgba(255, 255, 255, 0.055); }
+    .choose:active { transform: translateY(1px); }
+    .card.is-chosen .choose {
+      background: var(--c);
+      border-color: transparent;
+      color: #17130e;
+      box-shadow: 0 12px 26px -14px var(--glow);
+    }
+    .card.is-chosen .choose:hover { filter: brightness(1.07); color: #17130e; }
+    .open {
+      flex: none;
+      height: 43px;
+      padding: 0 15px;
+      border-radius: 13px;
+      border: 1px solid var(--line-2);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #e6dccb;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .open svg { width: 13px; height: 13px; flex: none; }
+    .open:hover { background: var(--text); color: #1a1714; border-color: transparent; }
+
+    /* ================= Footer ================= */
+    .foot {
+      margin: 28px 0 40px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px 22px;
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--dim);
+    }
+    .foot-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 9px; }
+    .foot-links a { color: #c9bfad; text-decoration: none; border-bottom: 1px solid transparent; transition: color 0.15s, border-color 0.15s; }
+    .foot-links a:hover { color: var(--text); border-color: var(--text); }
+    .foot-links span { opacity: 0.5; }
+
+    /* ================= Toast ================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      z-index: 200;
+      transform: translate(-50%, 14px);
+      max-width: min(600px, calc(100vw - 32px));
+      padding: 11px 18px;
+      border-radius: 14px;
+      background: #f4eddf;
+      color: #1a1714;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.65;
+      text-align: center;
+      box-shadow: 0 20px 48px -14px rgba(0, 0, 0, 0.85);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s var(--ease);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.86); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ================= Responsive ================= */
+    @media (max-width: 940px) {
+      .grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+      .card { scroll-margin-top: 150px; }
+    }
+    @media (max-width: 760px) {
+      .top { padding: 20px 0 18px; }
+      .kicker { border: 0; padding: 0; flex-basis: 100%; }
+      .sb-hint { font-size: 12px; padding-bottom: 9px; }
+      .sb-status { margin-inline-start: 0; }
+      .grid-head { margin-top: 18px; }
+    }
+    @media (max-width: 560px) {
+      .card { padding: 14px; border-radius: 18px; gap: 11px; }
+      .letter { width: 38px; height: 38px; font-size: 20px; border-radius: 11px; }
+      .titles h2 { font-size: 21px; }
+      .badge { padding: 4px 9px; font-size: 11px; }
+      .card-foot { flex-wrap: wrap; }
+      .choose { flex: 1 1 100%; }
+      .open { flex: 1 1 100%; justify-content: center; }
+      .best { margin-inline-start: 0; }
+      .frame { padding: 5px; border-radius: 14px; }
+      .viewport { border-radius: 9px; }
+      .sb-row { gap: 8px; padding: 9px 0 7px; }
+      .screens { order: 3; flex: 1 1 100%; }
+      .sb-status { order: 2; margin-inline-start: auto; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .live i, .grid-note i { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-decor" aria-hidden="true"></div>
+
+  <header class="top">
+    <div class="wrap">
+      <div class="top-row">
+        <div class="brandline">
+          <span class="mark">Malines</span>
+          <span class="kicker">استوديو الاتجاهات · ٤ مفاهيم</span>
+        </div>
+        <nav class="top-nav" aria-label="روابط سريعة">
+          <a href="../index.html">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 8 2.5l5.5 5M4 6.5V13.5h8V6.5"/></svg>
+            الصفحة الرئيسية
+          </a>
+        </nav>
+      </div>
+      <h1>أربعة اتجاهات بصرية، <span class="hl">وكلّها قابلة للتجربة.</span></h1>
+      <p class="lede">
+        ثماني شاشات وأربعة عوالم مختلفة كليًا: من دوسيه ورقي نهاري إلى غرفة قيادة زجاجية، ومن صحيفة ملكية إلى أركيد صحراوي.
+        اختر الشاشة، قارن النماذج الحيّة جنبًا إلى جنب، تفاعل معها مباشرة، ثم ثبّت اتجاهك المفضّل لكل الصفحات.
+      </p>
+      <div class="legend" id="legend" aria-label="انتقل إلى اتجاه"></div>
+    </div>
+  </header>
+
+  <div class="screenbar">
+    <div class="wrap">
+      <div class="sb-row">
+        <span class="sb-label"><i aria-hidden="true"></i>الشاشة</span>
+        <div class="screens" id="screens" role="group" aria-label="اختر الشاشة"></div>
+        <div class="sb-status" id="sbStatus" aria-live="polite"></div>
+      </div>
+      <p class="sb-hint" id="screenHint"></p>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <div class="grid-head">
+      <h2>الاتجاهات الأربعة</h2>
+      <span class="grid-note"><i aria-hidden="true"></i>كل المعاينات حيّة — انقر بداخلها وجرّبها مباشرة</span>
+    </div>
+    <section class="grid" id="grid" aria-label="الاتجاهات الأربعة"></section>
+
+    <footer class="foot">
+      <span>اختيارك يُحفظ محليًا في هذا المتصفح فقط (localStorage) ولا يُرسل إلى أي مكان.</span>
+      <span class="foot-links">
+        <a href="../index.html">الصفحة الرئيسية</a><span>·</span>
+        <a href="a.html?plain=1" target="_blank" rel="noopener">أرشيف الرمل</a><span>·</span>
+        <a href="b.html?plain=1" target="_blank" rel="noopener">زجاج منتصف الليل</a><span>·</span>
+        <a href="c.html?plain=1" target="_blank" rel="noopener">الصحيفة الملكية</a><span>·</span>
+        <a href="d.html?plain=1" target="_blank" rel="noopener">أركيد الصحراء</a>
+      </span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const STORAGE_KEY = 'malines.direction';
+    const FRAME_W = 844;
+    const FRAME_H = 390;
+
+    const SCREENS = [
+      { id: 'home', ar: 'الرئيسية', num: '01', try: 'جرّب «متابعة الحملة» أو «إحاطة» لفتح النافذة، ثم تنقّل بين الملفات الثمانية من التبويبات الجانبية.' },
+      { id: 'welcome', ar: 'الترحيب', num: '02', try: 'بدّل بين «عهد جديد» و«استئناف» و«برقيات»، وجرّب التحقق من النموذج — الختم التجريبي NAJD.' },
+      { id: 'map', ar: 'الخريطة', num: '03', try: 'اضغط على أي مدينة من التسع لتظهر بطاقتها، ثم موّل أحد القرارات الثلاثة وراقب الخزينة.' },
+      { id: 'companies', ar: 'الشركات', num: '04', try: 'افتح أي شركة من السجل لقراءة ملفها، أو أسّس شركة جديدة باختيار القطاع والحجم ثم «تأسيس».' },
+      { id: 'chat', ar: 'المحادثة', num: '05', try: 'بدّل بين المحادثات الأربع، اكتب رسالة وأرسلها، وشاهدها تُضاف إلى الخيط فورًا.' },
+      { id: 'cities', ar: 'المدن', num: '06', try: 'اختر حيًّا من أحياء الرياض الخمسة، غيّر فئة الميزانية ثم اضغط «تطبيق الميزانية» وراقب الخزينة.' },
+      { id: 'army', ar: 'الجيش', num: '07', try: 'تنقّل بين الأفراد والفرق، اكتم الصوت، امنح ترقية +500، أو اطلب تدريبًا للفرقة مقابل 0.3M.' },
+      { id: 'state', ar: 'الدولة', num: '08', try: 'اختر إقليمًا من الخريطة، فعّل قرارات ملكية وشاهد الأثر المتوقع ثم «تنفيذ القرارات»، أو افتح «نظرة عامة».' },
+    ];
+
+    const CONCEPTS = [
+      {
+        id: 'a',
+        letter: 'A',
+        ar: 'أرشيف الرمل',
+        en: 'Sand Archive',
+        tagline: 'دوسيه ورقي نهاري · حبر داكن ولمسات صدأ',
+        desc: 'دوسيه حكومي من ربيع 1958: ورق عتيق، حبر داكن، ولمسات صدأ، بخطوط Cinzel وCormorant. هادئ وموثوق، وكأنك تقرأ تقريرًا سريًا على مكتب الوزير.',
+        traits: [
+          'تبويب ملفات جانبي موحّد للشاشات الثماني',
+          'خرائط وبطاقات مرسومة بخطوط حبر وتظليل ورقي',
+          'نافذة «إحاطة» وأوراق رسمية بأسلوب الوثائق',
+        ],
+        palette: ['#f3ead6', '#24382b', '#b4552d', '#d9cba8', '#6f7a5c'],
+        best: 'القراءة والتقارير والخرائط',
+        c: '#dc8a5a',
+        glow: 'rgba(220, 138, 90, 0.36)',
+        bezel: 'linear-gradient(145deg, #3c5546, #223529)',
+      },
+      {
+        id: 'b',
+        letter: 'B',
+        ar: 'زجاج منتصف الليل',
+        en: 'Midnight Glass',
+        tagline: 'غرفة قيادة ليلية · زجاج داكن وتوهّج مائي',
+        desc: 'غرفة قيادة ليلية بألواح زجاجية داكنة، توهّج أخضر مائي ولمسات مرجانية، وشريط تنقّل سفلي. طاقة تقنية عالية تشبه مركز عمليات مستقبليًا يدير دولة في الخمسينيات.',
+        traits: [
+          'معالجة زجاجية داكنة وتوهّج مائي ومرجاني',
+          'شريط تنقّل سفلي وأيقونات خطية مضيئة',
+          'مؤشرات حيّة ولوحات كثيفة بالمعلومات',
+        ],
+        palette: ['#06131a', '#7fe6d6', '#5fd6c4', '#ff8a70', '#e6f2ef'],
+        best: 'الشاشات الكثيفة بالمؤشرات',
+        c: '#7fe6d6',
+        glow: 'rgba(127, 230, 214, 0.34)',
+        bezel: 'linear-gradient(145deg, #16323c, #051017)',
+      },
+      {
+        id: 'c',
+        letter: 'C',
+        ar: 'الصحيفة الملكية',
+        en: 'Royal Broadsheet',
+        tagline: 'تحرير صحفي · عنّابي وعاجي وحبر',
+        desc: 'صفحة أولى لصحيفة رسمية: عناوين عنّابية ثقيلة، ورق عاجي، وأعمدة تحريرية بخطوط Cinzel وCormorant. كل شاشة تبدو كعدد صحفي يروي أخبار المملكة.',
+        traits: [
+          'شرائط عنّابية وعناوين بأسلوب الصحافة',
+          'أعمدة وبطاقات تحريرية على ورق عاجي',
+          'تفاصيل ختم وتاريخ ورقم عدد في كل صفحة',
+        ],
+        palette: ['#5b1420', '#f3ecdc', '#16130f', '#d5482f', '#2f5a4c'],
+        best: 'النصوص الطويلة والأخبار والتقارير',
+        c: '#eadcc0',
+        glow: 'rgba(234, 220, 192, 0.3)',
+        bezel: 'linear-gradient(145deg, #5b1420, #2a0a10)',
+      },
+      {
+        id: 'd',
+        letter: 'D',
+        ar: 'أركيد الصحراء',
+        en: 'Desert Arcade',
+        tagline: 'بوب مسطّح مشرق · حدود سميكة وشريط سفلي',
+        desc: 'واجهة ألعاب أركيد: ألوان صريحة (كوبالت، أصفر شمس، مرجاني)، حدود حبر سميكة وظلال صلبة بلا تدرّجات، مع شريط تنقّل سفلي بأيقونات كبيرة. مرح وسريع وجذّاب.',
+        traits: [
+          'شريط تنقّل سفلي بأيقونات كبيرة وواضحة',
+          'ألوان مسطّحة وظلال صلبة وحدود حبر سميكة',
+          'أزرار وشارات بروح ألعاب الأركيد',
+        ],
+        palette: ['#fff3df', '#1f43d9', '#f4b83e', '#e9552d', '#159a86'],
+        best: 'الواجهة اليومية والتنقّل السريع',
+        c: '#ffd23f',
+        glow: 'rgba(255, 210, 63, 0.34)',
+        bezel: 'linear-gradient(145deg, #1f43d9, #101c5c)',
+      },
+    ];
+
+    const ICON_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.8 8.4 6.4 12l6.8-8"/></svg>';
+    const ICON_EXT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 2.4h4.4v4.4M13.6 2.4 7.4 8.6M12 9.4v3.2a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4.6a1 1 0 0 1 1-1h3.2"/></svg>';
+
+    const $ = (s, r = document) => r.querySelector(s);
+    const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+    const byId = (list, id) => list.find((x) => x.id === id) || null;
+
+    const grid = $('#grid');
+    const screensEl = $('#screens');
+    const hintEl = $('#screenHint');
+    const statusEl = $('#sbStatus');
+    const legendEl = $('#legend');
+    const toastEl = $('#toast');
+
+    /* ---------- persisted choice ---------- */
+    function loadChoice() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return byId(CONCEPTS, raw) ? raw : null;
+      } catch (_) { return null; }
+    }
+    function saveChoice(id) {
+      try {
+        if (id) localStorage.setItem(STORAGE_KEY, id);
+        else localStorage.removeItem(STORAGE_KEY);
+      } catch (_) { /* storage unavailable */ }
+    }
+    let chosen = loadChoice();
+    let screen = 'home';
+
+    /* ---------- toast ---------- */
+    let toastTimer = 0;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2800);
+    }
+
+    /* ---------- build cards ---------- */
+    function cardHtml(c) {
+      return `<article class="card" id="concept-${c.id}" data-id="${c.id}" style="--c:${c.c};--glow:${c.glow};--bezel:${c.bezel}">
+        <header class="card-head">
+          <span class="letter" aria-hidden="true">${c.letter}</span>
+          <div class="titles">
+            <h2>${c.ar} <small lang="en" dir="ltr">${c.en}</small></h2>
+            <p class="tagline">${c.tagline}</p>
+          </div>
+          <span class="badge" data-badge>${ICON_CHECK}اختيارك</span>
+        </header>
+        <div class="frame-bar">
+          <span class="live"><i aria-hidden="true"></i>معاينة حيّة</span>
+          <span class="res">844 × 390</span>
+        </div>
+        <div class="frame" data-frame>
+          <div class="viewport">
+            <iframe data-iframe title="نموذج ${c.ar} — المعاينة الحيّة" tabindex="0"></iframe>
+          </div>
+        </div>
+        <p class="desc">${c.desc}</p>
+        <ul class="traits">
+          ${c.traits.map((t) => `<li>${t}</li>`).join('')}
+        </ul>
+        <div class="palette">
+          <span class="pal-label">لوحة الألوان</span>
+          <span class="swatches" aria-hidden="true">${c.palette.map((p) => `<i class="sw" style="background:${p}"></i>`).join('')}</span>
+          <span class="best"><span>الأنسب لـ:</span> ${c.best}</span>
+        </div>
+        <footer class="card-foot">
+          <button class="choose" type="button" data-choose="${c.id}" aria-pressed="false">
+            <span data-choose-ico>${ICON_CHECK}</span><span data-choose-label>اختر هذا الاتجاه</span>
+          </button>
+          <a class="open" href="${c.id}.html?plain=1&screen=${screen}" target="_blank" rel="noopener" data-open="${c.id}">
+            افتح النموذج كاملًا ${ICON_EXT}
+          </a>
+        </footer>
+      </article>`;
+    }
+    grid.innerHTML = CONCEPTS.map(cardHtml).join('');
+
+    /* ---------- build legend + screen buttons ---------- */
+    legendEl.innerHTML = CONCEPTS.map((c) => `<button class="legend-btn" type="button" data-jump="${c.id}" style="--c:${c.c}" title="انتقل إلى اتجاه ${c.ar}">
+        <span class="lg-letter" aria-hidden="true">${c.letter}</span>${c.ar}<span class="lg-en" lang="en" dir="ltr">${c.en}</span>
+      </button>`).join('');
+
+    screensEl.innerHTML = SCREENS.map((s) => `<button class="sbtn" type="button" data-screen="${s.id}" aria-pressed="false">
+        <i>${s.num}</i>${s.ar}
+      </button>`).join('');
+
+    /* ---------- screen switching ---------- */
+    function applyScreen(next, opts = {}) {
+      const s = byId(SCREENS, next) || SCREENS[0];
+      if (opts.fromUser && s.id === screen) return;
+      screen = s.id;
+
+      $$('.sbtn', screensEl).forEach((b) => {
+        const on = b.dataset.screen === screen;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      hintEl.innerHTML = `<span><b>${s.ar} ·</b> ${s.try}</span>`;
+
+      CONCEPTS.forEach((c) => {
+        const frame = grid.querySelector(`#concept-${c.id} [data-frame]`);
+        const iframe = frame.querySelector('iframe');
+        const url = `${c.id}.html?plain=1&instant=1&screen=${screen}`;
+        frame.classList.add('is-loading');
+        iframe.title = `نموذج ${c.ar} — شاشة ${s.ar}`;
+        iframe.onload = () => frame.classList.remove('is-loading');
+        iframe.src = url;
+        const open = grid.querySelector(`[data-open="${c.id}"]`);
+        if (open) open.href = `${c.id}.html?plain=1&screen=${screen}`;
+      });
+
+      if (!opts.initial) {
+        const url = new URL(location.href);
+        url.searchParams.set('screen', screen);
+        try { history.replaceState(null, '', url.pathname + url.search + url.hash); } catch (_) { /* file protocol */ }
+      }
+    }
+
+    screensEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.sbtn');
+      if (btn) applyScreen(btn.dataset.screen, { fromUser: true });
+    });
+    screensEl.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const btn = e.target.closest('.sbtn');
+      if (!btn) return;
+      e.preventDefault();
+      const i = SCREENS.findIndex((s) => s.id === btn.dataset.screen);
+      const dir = e.key === 'ArrowLeft' ? 1 : -1; // RTL: left = next
+      const nextBtn = screensEl.querySelectorAll('.sbtn')[(i + dir + SCREENS.length) % SCREENS.length];
+      if (nextBtn) { nextBtn.focus(); applyScreen(nextBtn.dataset.screen, { fromUser: true }); }
+    });
+
+    /* ---------- choices ---------- */
+    function paintChoice() {
+      $$('.card', grid).forEach((card) => {
+        const c = byId(CONCEPTS, card.dataset.id);
+        const on = chosen === c.id;
+        card.classList.toggle('is-chosen', on);
+        const btn = card.querySelector('[data-choose]');
+        btn.setAttribute('aria-pressed', String(on));
+        card.querySelector('[data-choose-label]').textContent = on ? 'اتجاهك المختار' : 'اختر هذا الاتجاه';
+        card.querySelector('[data-badge]').setAttribute('aria-hidden', String(!on));
+      });
+
+      const c = byId(CONCEPTS, chosen);
+      if (c) {
+        statusEl.innerHTML = `<span>اختيارك الحالي:</span><b>${c.letter} · ${c.ar}</b><button class="sb-reset" type="button" data-reset>إلغاء الاختيار</button>`;
+      } else {
+        statusEl.innerHTML = '<span>لم تختر اتجاهًا بعد — قارن ثم اختر من البطاقات.</span>';
+      }
+    }
+
+    function choose(id) {
+      const c = byId(CONCEPTS, id);
+      if (!c) return;
+      chosen = c.id;
+      saveChoice(chosen);
+      paintChoice();
+      toast(chosen === id && c ? `تم تثبيت الاختيار: ${c.letter} · ${c.ar} — هذا هو الاتجاه المرشّح لكل الصفحات.` : '');
+    }
+
+    grid.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-choose]');
+      if (btn) { choose(btn.dataset.choose); return; }
+      if (e.target.closest('.is-chosen [data-choose]')) { e.preventDefault(); }
+    });
+
+    statusEl.addEventListener('click', (e) => {
+      if (!e.target.closest('[data-reset]')) return;
+      chosen = null;
+      saveChoice(null);
+      paintChoice();
+      toast('تم إلغاء الاختيار — قارن بحرية ثم اختر من جديد.');
+    });
+
+    legendEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-jump]');
+      if (!btn) return;
+      const card = grid.querySelector(`#concept-${btn.dataset.jump}`);
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    /* ---------- responsive iframe scaling ---------- */
+    function fitFrame(frame) {
+      const vp = frame.querySelector('.viewport');
+      const iframe = frame.querySelector('iframe');
+      if (!vp || !iframe) return;
+      const s = vp.clientWidth / FRAME_W;
+      if (s > 0) iframe.style.transform = `scale(${s})`;
+    }
+    function fitAll() {
+      $$('.card', grid).forEach((card) => fitFrame(card.querySelector('[data-frame]')));
+    }
+    fitAll();
+
+    if ('ResizeObserver' in window) {
+      const ro = new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+          const frame = entry.target.closest('[data-frame]');
+          if (frame) fitFrame(frame);
+        });
+      });
+      $$('.card', grid).forEach((card) => {
+        const vp = card.querySelector('.viewport');
+        if (vp) ro.observe(vp);
+      });
+    }
+    window.addEventListener('resize', fitAll);
+    window.addEventListener('load', fitAll);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll).catch(() => {});
+
+    /* ---------- initial screen ---------- */
+    const params = new URLSearchParams(location.search);
+    const fromQuery = params.get('screen');
+    const initialScreen = byId(SCREENS, fromQuery) ? fromQuery : 'home';
+
+    paintChoice();
+    applyScreen(initialScreen, { initial: true });
+  })();
+  </script>
+</body>
+</html>
