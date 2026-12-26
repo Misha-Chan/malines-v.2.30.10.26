@@ -173,6 +173,42 @@
     },
   };
 
+  const store = window.Malines ? window.Malines.store : null;
+  const savedChat = store && store.chat ? store.chat : null;
+  if (savedChat && savedChat.sent && typeof savedChat.sent === 'object' && !Array.isArray(savedChat.sent)) {
+    Object.keys(CHATS).forEach((id) => {
+      const list = savedChat.sent[id];
+      if (!Array.isArray(list)) return;
+      list.forEach((m) => {
+        if (!m || typeof m.text !== 'string' || !m.text.trim()) return;
+        const msg = { from: 'out', text: m.text, time: m.time || '21:41' };
+        if (m.sender) msg.sender = m.sender;
+        if (m.kind) msg.kind = m.kind;
+        CHATS[id].messages.push(msg);
+        CHATS[id].preview = m.text;
+        CHATS[id].time = msg.time;
+      });
+    });
+  }
+
+  function recordSent(id, msg) {
+    if (!store || !window.Malines) return;
+    if (!store.chat || typeof store.chat !== 'object') store.chat = { active: id, sent: {} };
+    if (!store.chat.sent || typeof store.chat.sent !== 'object' || Array.isArray(store.chat.sent)) store.chat.sent = {};
+    if (!Array.isArray(store.chat.sent[id])) store.chat.sent[id] = [];
+    store.chat.sent[id].push({ from: 'out', text: msg.text, time: msg.time, sender: msg.sender, kind: msg.kind });
+    store.chat.active = id;
+    window.Malines.saveStore();
+  }
+
+  function saveActiveChat(id) {
+    if (!store || !window.Malines) return;
+    if (!store.chat || typeof store.chat !== 'object') store.chat = { active: id, sent: {} };
+    if (!store.chat.sent || typeof store.chat.sent !== 'object' || Array.isArray(store.chat.sent)) store.chat.sent = {};
+    store.chat.active = id;
+    window.Malines.saveStore();
+  }
+
   let activeChat = 'egypt';
 
   /* ================= Rendering ================= */
@@ -256,6 +292,7 @@
     updateConversationRow(id, chat);
     renderChatHeader(chat);
     renderMessages(chat);
+    saveActiveChat(id);
 
     if (!opts.keepDraft) {
       msgInput.value = '';
@@ -280,9 +317,11 @@
     const chat = CHATS[activeChat];
     if (!chat) return;
 
-    chat.messages.push({ from: 'out', text, time: '21:41' });
+    const outMsg = { from: 'out', text, time: '21:41' };
+    chat.messages.push(outMsg);
     chat.preview = text;
     chat.time = '21:41';
+    recordSent(activeChat, outMsg);
     updateConversationRow(activeChat, chat);
     renderMessages(chat);
     msgInput.value = '';
@@ -298,9 +337,11 @@
     }
     const sendOffer = (text) => {
       const body = `Trade offer — ${text}`;
-      chat.messages.push({ from: 'out', text: body, time: '21:41' });
+      const outMsg = { from: 'out', text: body, time: '21:41', kind: 'trade' };
+      chat.messages.push(outMsg);
       chat.preview = body;
       chat.time = '21:41';
+      recordSent(activeChat, outMsg);
       updateConversationRow(activeChat, chat);
       renderMessages(chat);
       toast(`Trade offer sent to ${chat.name}`);
@@ -316,6 +357,8 @@
   const initialChat = params.get('chat');
   if (initialChat && CHATS[initialChat]) {
     setActiveChat(initialChat);
+  } else if (savedChat && savedChat.active && CHATS[savedChat.active]) {
+    setActiveChat(savedChat.active);
   } else {
     setActiveChat('egypt');
   }

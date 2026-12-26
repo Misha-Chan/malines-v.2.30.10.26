@@ -17,6 +17,7 @@
   const decisionsBadge = $('#decisionsBadge');
   const dateChip = $('#dateChip');
   const fullBtn = $('#fullBtn');
+  const store = window.Malines ? window.Malines.store : null;
 
   const W = 844;
   const H = 390;
@@ -410,6 +411,19 @@
     decisionsBadge.classList.toggle('zero', left === 0);
   }
 
+  const approvedDecisions = store && Array.isArray(store.decisions) ? store.decisions : [];
+  $$('.dec-item', decisionsPanel).forEach((item) => {
+    const name = $('.dec-name', item)?.textContent.trim() || '';
+    if (!approvedDecisions.includes(name)) return;
+    item.classList.add('done');
+    const btn = $('.dec-go', item);
+    if (btn) {
+      btn.textContent = 'Approved';
+      btn.disabled = true;
+    }
+  });
+  updateBadge();
+
   decisionsBtn.addEventListener('click', () => setDecisions(!decisionsOpen));
   $('#decClose').addEventListener('click', () => setDecisions(false));
 
@@ -421,6 +435,11 @@
       item.classList.add('done');
       btn.textContent = 'Approved';
       btn.disabled = true;
+      if (store && window.Malines) {
+        if (!Array.isArray(store.decisions)) store.decisions = [];
+        if (!store.decisions.includes(name)) store.decisions.push(name);
+        window.Malines.saveStore();
+      }
       updateBadge();
       toast(`Approved · ${name}`);
     });
@@ -433,10 +452,17 @@
   }, true);
 
   /* ================= Date / time speed ================= */
+  const savedSpeed = store && [0, 1, 2, 3].includes(store.speed) ? store.speed : 1;
+  dateChip.dataset.speed = String(savedSpeed);
+
   dateChip.addEventListener('click', () => {
     const cur = Number(dateChip.dataset.speed || '1');
     const next = cur === 1 ? 2 : cur === 2 ? 3 : cur === 3 ? 0 : 1;
     dateChip.dataset.speed = String(next);
+    if (store && window.Malines) {
+      store.speed = next;
+      window.Malines.saveStore();
+    }
     const labels = {
       0: 'Time paused',
       1: 'Time speed · ×1',

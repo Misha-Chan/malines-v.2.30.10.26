@@ -94,8 +94,9 @@
 
   /* ================= Game state ================= */
   const MAX_SLOTS = 99;
-  let treasury = 48.2;
-  let cityName = 'Riyadh';
+  const store = window.Malines ? window.Malines.store : null;
+  let treasury = store && Number.isFinite(store.treasury) ? store.treasury : 48.2;
+  let cityName = store && store.city && store.city.name ? store.city.name : 'Riyadh';
   let viewMode = '3d';
   let selectedDistrict = 'olaya';
   let activeNpc = 'fahad';
@@ -156,6 +157,63 @@
       cost: BUDGETS[d.pending.budget].cost,
       dirty: d.pending.budget !== d.budget || d.pending.priority !== d.priority,
     };
+  }
+
+  function paintCityName() {
+    const title = $('#cityTitle');
+    if (title) title.textContent = cityName;
+    const pageName = $('#pageCityName');
+    if (pageName) pageName.textContent = cityName;
+    const mapLabel = $('#mapCityLabel');
+    if (mapLabel) mapLabel.textContent = `${cityName.toUpperCase()} · CITY PLAN`;
+    const chip = $('#viewChip');
+    if (chip) chip.textContent = viewMode === '3d' ? `${cityName} · Dusk` : `${cityName} · City Plan`;
+    document.title = `Malines — ${cityName}`;
+  }
+
+  function saveCityState() {
+    if (!store) return;
+    store.treasury = treasury;
+    store.city.name = cityName;
+    const districts = {};
+    DISTRICT_ORDER.forEach((id) => {
+      const d = DISTRICTS[id];
+      districts[id] = {
+        name: d.name,
+        short: d.short,
+        budget: d.budget,
+        priority: d.priority,
+        approval: d.approval,
+        unrest: d.unrest,
+      };
+    });
+    store.city.districts = districts;
+    window.Malines.saveStore();
+  }
+
+  function restoreCityState() {
+    if (!store || !store.city) return;
+    const saved = store.city.districts || {};
+    DISTRICT_ORDER.forEach((id) => {
+      const rec = saved[id];
+      if (!rec) return;
+      const d = DISTRICTS[id];
+      if (typeof rec.name === 'string' && rec.name.trim()) {
+        d.name = rec.name.trim().slice(0, 20);
+        if (typeof rec.short === 'string' && rec.short.trim()) d.short = rec.short.trim();
+        else {
+          const bare = d.name.replace(/^Al-/i, '').trim() || d.name;
+          d.short = bare.length > 9 ? `${bare.slice(0, 8)}…` : bare;
+        }
+      }
+      if (BUDGETS[rec.budget]) d.budget = rec.budget;
+      if (PRIORITY_LABELS[rec.priority]) d.priority = rec.priority;
+      if (Number.isFinite(rec.approval)) d.approval = clamp(rec.approval, 25, 96);
+      if (Number.isFinite(rec.unrest)) d.unrest = clamp(rec.unrest, 4, 65);
+      d.pending = { budget: d.budget, priority: d.priority };
+    });
+    if (store.city.name) cityName = String(store.city.name).slice(0, 16);
+    paintCityName();
   }
 
   /* ================= City stats ================= */
@@ -311,14 +369,11 @@
     input.addEventListener('click', (e) => e.stopPropagation());
   }
 
-  function applyCityName(val) {
+  function applyCityName(val, opts = {}) {
     cityName = val.slice(0, 16).trim() || cityName;
-    $('#cityTitle').textContent = cityName;
-    $('#pageCityName').textContent = cityName;
-    $('#mapCityLabel').textContent = `${cityName.toUpperCase()} · CITY PLAN`;
-    $('#viewChip').textContent = viewMode === '3d' ? `${cityName} · Dusk` : `${cityName} · City Plan`;
-    document.title = `Malines — ${cityName}`;
-    toast(`${cityName} renamed`);
+    paintCityName();
+    saveCityState();
+    if (!opts.silent) toast(`${cityName} renamed`);
   }
 
   function applyDistrictName(val) {
@@ -329,6 +384,7 @@
     d.short = bare.length > 9 ? `${bare.slice(0, 8)}…` : bare;
     syncDistrictLabels();
     distNameEl.textContent = d.name;
+    saveCityState();
     if (typeof renderCitizenCard === 'function') renderCitizenCard();
     toast(`District renamed to ${d.name}`);
   }
@@ -410,6 +466,7 @@
 
     updateCityStats();
     renderDistrictPanel();
+    saveCityState();
     if (typeof renderCitizenCard === 'function') renderCitizenCard();
     hideHint();
     toast(`${d.name} updated · ${fmtM(cost)} allocated`);
@@ -714,6 +771,7 @@
   });
 
   /* ================= Init / preview params ================= */
+  restoreCityState();
   mountNpcs();
   syncDistrictLabels();
   updateCityStats();

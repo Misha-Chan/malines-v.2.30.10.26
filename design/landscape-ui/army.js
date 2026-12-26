@@ -137,9 +137,31 @@
     { id: 'east',   name: '4th Eastern Command', sector: 'Eastern Sector', troops: 3400, readiness: 50 },
   ];
 
-  let selectedId = soldiers.some((s) => s.id === params.get('selected')) ? params.get('selected') : 'khalid';
-  let activeDivision = DIVISIONS[0].id;
-  let activeTab = params.get('tab') === 'divisions' ? 'divisions' : 'soldiers';
+  const store = window.Malines ? window.Malines.store : null;
+  const savedArmy = store && store.army ? store.army : null;
+  if (savedArmy && Array.isArray(savedArmy.muted)) {
+    const mutedSet = new Set(savedArmy.muted);
+    soldiers.forEach((s) => { s.muted = mutedSet.has(s.id); });
+  }
+
+  const defaultSelected = savedArmy && soldiers.some((s) => s.id === savedArmy.selected) ? savedArmy.selected : 'khalid';
+  let selectedId = soldiers.some((s) => s.id === params.get('selected')) ? params.get('selected') : defaultSelected;
+  let activeDivision = savedArmy && DIVISIONS.some((d) => d.id === savedArmy.division) ? savedArmy.division : DIVISIONS[0].id;
+  const paramTab = params.get('tab');
+  let activeTab = paramTab === 'divisions' || paramTab === 'soldiers'
+    ? paramTab
+    : (savedArmy && savedArmy.tab === 'divisions' ? 'divisions' : 'soldiers');
+
+  function saveArmy() {
+    if (!store || !window.Malines) return;
+    store.army = {
+      muted: soldiers.filter((s) => s.muted).map((s) => s.id),
+      selected: selectedId,
+      division: activeDivision,
+      tab: activeTab,
+    };
+    window.Malines.saveStore();
+  }
 
   const currentSoldier = () => soldiers.find((s) => s.id === selectedId) || soldiers[0];
   const allMuted = () => soldiers.every((s) => s.muted);
@@ -272,6 +294,7 @@
     selectedId = id;
     syncRowState();
     renderOfficer();
+    saveArmy();
     if (!opts.silent) {
       const s = currentSoldier();
       toast(`${s.name} · ${s.rank}`);
@@ -304,6 +327,7 @@
       row.classList.toggle('is-active', active);
       row.setAttribute('aria-pressed', String(active));
     });
+    saveArmy();
     toast(`${d.name} · ${d.readiness}% ready`);
   }
 
@@ -322,7 +346,10 @@
     });
     soldierList.hidden = isDiv;
     divisionList.hidden = !isDiv;
-    if (!opts.silent) toast(isDiv ? 'Divisions · 4 commands' : 'Soldiers · 12 in squad');
+    if (!opts.silent) {
+      saveArmy();
+      toast(isDiv ? 'Divisions · 4 commands' : 'Soldiers · 12 in squad');
+    }
   }
 
   [tabSoldiers, tabDivisions].forEach((btn) => {
@@ -355,6 +382,7 @@
     s.muted = !s.muted;
     syncRowState();
     syncMuteButtons();
+    saveArmy();
     toast(s.muted ? `${s.name} muted` : `${s.name} unmuted`);
   });
 
@@ -363,6 +391,7 @@
     soldiers.forEach((s) => { s.muted = target; });
     syncRowState();
     syncMuteButtons();
+    saveArmy();
     toast(target ? 'All soldiers muted' : 'All soldiers unmuted');
   });
 
@@ -476,6 +505,7 @@
   setTab(activeTab, { silent: true });
   renderOfficer();
   paintTimer();
+  saveArmy();
   startTimer();
 
   if (params.get('overview') === '1') openOverview({ silent: true });

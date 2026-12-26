@@ -598,3 +598,129 @@
     transition: none;
   }
 }
+
+/* =========================================================
+   Company dossier
+   ========================================================= */
+
+.mln-modal-company {
+  width: 408px;
+}
+
+.mln-co-sub {
+  margin-top: 4px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8ca696;
+}
+
+.mln-co-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.mln-co-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(15, 33, 25, 0.58);
+  border: 1px solid rgba(190, 210, 198, 0.1);
+}
+
+.mln-co-cell span {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 7px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #88a393;
+}
+
+.mln-co-cell b {
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: #e1ebe2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mln-co-meter {
+  margin-top: 9px;
+}
+
+.mln-co-meter-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 7.5px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #88a393;
+}
+
+.mln-co-meter-top b {
+  color: #d5e2d8;
+  font-size: 8.5px;
+}
+
+.mln-co-meter-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(190, 210, 198, 0.12);
+  overflow: hidden;
+}
+
+.mln-co-meter-track i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6f9982, #d7e6da);
+}
+
+.mln-modal-company .mln-modal-foot {
+  margin-top: 9px;
+}
+
+
+/* Hub footer tools */
+.mln-hub-foot-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mln-hub-tool {
+  height: 22px;
+  padding: 0 11px;
+  border-radius: 999px;
+  font-family: var(--font-caps);
+  font-weight: 600;
+  font-size: 7.5px;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: #d5e2d8;
+  background: rgba(20, 44, 34, 0.72);
+  border: 1px solid rgba(190, 210, 198, 0.2);
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.mln-hub-tool:hover,
+.mln-hub-tool:focus-visible {
+  background: rgba(70, 126, 101, 0.55);
+  border-color: rgba(214, 231, 219, 0.45);
+  color: #f0f6f1;
+  outline: none;
+}

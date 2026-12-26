@@ -119,14 +119,50 @@
     { id: 'radio',  name: 'State Radio',     stability: 2, unrest: -1, treasury: -0.5, loyalty: 0 },
   ];
 
+  const store = window.Malines ? window.Malines.store : null;
+  const savedState = store && store.state ? store.state : null;
+  const savedTreasury = store && Number.isFinite(store.treasury) ? store.treasury : 48.2;
+  const savedFaction = savedState && FACTIONS.some((f) => f.id === savedState.factionId)
+    ? savedState.factionId : 'court';
+
   const state = {
-    selectedId: 'riyadh',
-    stability: 68,
-    treasury: 48.2,
-    policies: new Set(),
-    tab: 'provinces',
-    factionId: 'royal-court',
+    selectedId: savedState && PROVINCES.some((p) => p.id === savedState.selectedId) ? savedState.selectedId : 'riyadh',
+    stability: savedState && Number.isFinite(savedState.stability) ? clamp(savedState.stability, 0, 100) : 68,
+    treasury: Math.max(0, savedTreasury),
+    policies: new Set(savedState && Array.isArray(savedState.policies)
+      ? savedState.policies.filter((id) => DIRECTIVES.some((d) => d.id === id)) : []),
+    tab: savedState && savedState.tab === 'factions' ? 'factions' : 'provinces',
+    factionId: savedFaction,
   };
+
+  if (savedState && savedState.provinces) {
+    for (const p of PROVINCES) {
+      const rec = savedState.provinces[p.id];
+      if (!rec) continue;
+      if (Number.isFinite(rec.loyalty)) p.loyalty = clamp(rec.loyalty, 0, 100);
+      if (Number.isFinite(rec.unrest)) p.unrest = clamp(rec.unrest, 0, 100);
+      if (Number.isFinite(rec.garrison)) p.garrison = Math.max(0, rec.garrison);
+    }
+  }
+
+  function saveState() {
+    if (!store || !window.Malines) return;
+    const provinces = {};
+    for (const p of PROVINCES) {
+      provinces[p.id] = { loyalty: p.loyalty, unrest: p.unrest, garrison: p.garrison };
+    }
+    store.treasury = state.treasury;
+    store.state = Object.assign({}, store.state, {
+      selectedId: state.selectedId,
+      stability: state.stability,
+      treasury: state.treasury,
+      policies: Array.from(state.policies),
+      factionId: state.factionId,
+      tab: state.tab,
+      provinces,
+    });
+    window.Malines.saveStore();
+  }
 
   /* ================= DOM refs ================= */
   const hudStability = $('#hudStability');
@@ -364,6 +400,7 @@
     if (state.selectedId !== id) {
       state.selectedId = id;
       paintSelection();
+      saveState();
     }
     if (opts.toast) toast(`${p.name} selected · ${p.loyalty}% loyalty`);
   }
@@ -394,7 +431,10 @@
     provinceList.hidden = !prov;
     factionList.hidden = prov;
 
-    if (!opts.silent) toast(prov ? 'Viewing eight provinces' : 'Viewing political factions');
+    if (!opts.silent) {
+      saveState();
+      toast(prov ? 'Viewing eight provinces' : 'Viewing political factions');
+    }
   }
 
   [tabProvinces, tabFactions].forEach((btn) => {
@@ -415,6 +455,7 @@
     if (!f) return;
     state.factionId = f.id;
     renderFactions();
+    saveState();
     const next = factionList.querySelector(`.fac-row[data-id="${f.id}"]`);
     if (next) { try { next.focus({ preventScroll: true }); } catch (_) { next.focus(); } }
     toast(`${f.name} · ${f.support}% influence`);
@@ -433,6 +474,7 @@
       card.setAttribute('aria-pressed', String(on));
     }
     paintPending();
+    saveState();
   }
 
   directivesEl.addEventListener('click', (e) => {
@@ -456,6 +498,7 @@
     }
     state.policies.clear();
     renderAll();
+    saveState();
     toast(`${count} directive${count > 1 ? 's' : ''} enforced · Stability ${state.stability}%`);
   });
 
@@ -472,6 +515,7 @@
     p.loyalty = clamp(p.loyalty + 1, 0, 100);
     p.unrest = clamp(p.unrest - 2, 0, 100);
     renderAll();
+    saveState();
     toast(`500 guards deployed to ${p.name}`);
   });
 
@@ -484,6 +528,7 @@
     state.stability = clamp(state.stability + 2, 0, 100);
     for (const p of PROVINCES) p.unrest = clamp(p.unrest - 1, 0, 100);
     renderAll();
+    saveState();
     toast(`Royal address broadcast · Stability ${state.stability}%`);
   });
 
@@ -550,7 +595,8 @@
   /* ================= Initial paint ================= */
 
   renderAll();
-  setTab(params.get('tab') === 'factions' ? 'factions' : 'provinces', { silent: true });
+  setTab(params.get('tab') === 'factions' ? 'factions' : state.tab, { silent: true });
+  saveState();
 
   if (params.get('overview') === '1') openOverview({ silent: true });
 

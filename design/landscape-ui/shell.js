@@ -72,6 +72,22 @@
     },
   ];
 
+  function defaultCity() {
+    return { name: 'Riyadh', districts: {} };
+  }
+
+  function defaultState() {
+    return { stability: 68, selectedId: 'riyadh', factionId: 'court', tab: 'provinces', policies: [], provinces: {} };
+  }
+
+  function defaultArmy() {
+    return { muted: null, selected: null, tab: null };
+  }
+
+  function defaultChat() {
+    return { active: null, sent: {} };
+  }
+
   function defaultStore() {
     return {
       started: false,
@@ -79,20 +95,71 @@
       visited: [],
       last: null,
       claimed: [],
+      treasury: 48.2,
+      companies: [],
+      companyEdits: {},
+      city: defaultCity(),
+      army: defaultArmy(),
+      state: defaultState(),
+      chat: defaultChat(),
+      decisions: [],
+      speed: 1,
+      soundOn: true,
     };
+  }
+
+  function normalizeStore(raw) {
+    const base = defaultStore();
+    const s = Object.assign(base, raw && typeof raw === 'object' ? raw : {});
+    s.profile = Object.assign({ created: false, name: 'King Saud' }, s.profile || {});
+    if (!Array.isArray(s.visited)) s.visited = [];
+    if (!Array.isArray(s.claimed)) s.claimed = [];
+    if (!Array.isArray(s.companies)) s.companies = [];
+    if (!Array.isArray(s.decisions)) s.decisions = [];
+    if (!s.companyEdits || typeof s.companyEdits !== 'object' || Array.isArray(s.companyEdits)) s.companyEdits = {};
+    if (typeof s.treasury !== 'number' || !Number.isFinite(s.treasury)) s.treasury = 48.2;
+    if (!s.city || typeof s.city !== 'object') s.city = defaultCity();
+    if (!s.city.districts || typeof s.city.districts !== 'object') s.city.districts = {};
+    if (!s.city.name) s.city.name = 'Riyadh';
+    if (!s.army || typeof s.army !== 'object') s.army = defaultArmy();
+    if (s.army.muted != null && !Array.isArray(s.army.muted)) s.army.muted = null;
+    if (!s.state || typeof s.state !== 'object') s.state = defaultState();
+    if (!s.state.provinces || typeof s.state.provinces !== 'object') s.state.provinces = {};
+    if (!Number.isFinite(s.state.stability)) s.state.stability = 68;
+    if (!s.state.selectedId) s.state.selectedId = 'riyadh';
+    if (!s.state.factionId) s.state.factionId = 'court';
+    if (s.state.tab !== 'factions') s.state.tab = 'provinces';
+    if (!Array.isArray(s.state.policies)) s.state.policies = [];
+    if (!s.chat || typeof s.chat !== 'object') s.chat = defaultChat();
+    if (!s.chat.sent || typeof s.chat.sent !== 'object' || Array.isArray(s.chat.sent)) s.chat.sent = {};
+    if (!Number.isFinite(s.speed)) s.speed = 1;
+    if (typeof s.soundOn !== 'boolean') s.soundOn = true;
+    return s;
   }
 
   let store = defaultStore();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      store = Object.assign(defaultStore(), parsed || {});
-      store.profile = Object.assign({ created: false, name: 'King Saud' }, store.profile || {});
-      if (!Array.isArray(store.visited)) store.visited = [];
-      if (!Array.isArray(store.claimed)) store.claimed = [];
-    }
+    if (raw) store = normalizeStore(JSON.parse(raw));
   } catch (_) { /* storage unavailable */ }
+
+  function resetCampaignData() {
+    const fresh = defaultStore();
+    store.started = false;
+    store.profile = fresh.profile;
+    store.claimed = fresh.claimed;
+    store.treasury = fresh.treasury;
+    store.companies = fresh.companies;
+    store.companyEdits = fresh.companyEdits;
+    store.city = fresh.city;
+    store.army = fresh.army;
+    store.state = fresh.state;
+    store.chat = fresh.chat;
+    store.decisions = fresh.decisions;
+    store.speed = fresh.speed;
+    store.soundOn = fresh.soundOn;
+    store.last = null;
+  }
 
   function saveStore() {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (_) { /* noop */ }
@@ -142,6 +209,8 @@
   /* ================= Shared save actions ================= */
 
   function newGame() {
+    resetCampaignData();
+    saveStore();
     go('welcome', { toast: 'New campaign · Create your account' });
   }
 
@@ -276,7 +345,10 @@
         </nav>
         <div class="mln-hub-foot">
           <span><kbd>Esc</kbd> to close</span>
-          <span class="mln-foot-brand">Malines <i></i> Prototype 0.1.0</span>
+          <span class="mln-hub-foot-right">
+            <button class="mln-hub-tool" type="button" id="mlnHubSettings">Settings</button>
+            <span class="mln-foot-brand">Malines <i></i> Prototype 0.1.0</span>
+          </span>
         </div>
       </div>`;
     screenRoot().appendChild(hubEl);
@@ -284,6 +356,11 @@
     hubEl.addEventListener('click', (e) => {
       if (e.target.closest('[data-mln-close]')) {
         closeHub();
+        return;
+      }
+      if (e.target.closest('#mlnHubSettings')) {
+        closeHub();
+        openSettings();
         return;
       }
       const card = e.target.closest('[data-mln-go]');
@@ -360,8 +437,8 @@
 
   function soundLabel() {
     const sb = $('#soundBtn');
-    const muted = sb ? sb.classList.contains('muted') : false;
-    return muted ? 'Sound off' : 'Sound on';
+    const on = sb ? !sb.classList.contains('muted') : store.soundOn !== false;
+    return on ? 'Sound on' : 'Sound off';
   }
 
   function fullLabel() {
@@ -401,7 +478,14 @@
 
     soundBtn.addEventListener('click', () => {
       const sb = $('#soundBtn');
-      if (sb) sb.click();
+      if (sb) {
+        sb.click();
+        store.soundOn = !sb.classList.contains('muted');
+      } else {
+        store.soundOn = store.soundOn === false;
+        toast(store.soundOn ? 'Sound on' : 'Sound muted');
+      }
+      saveStore();
       soundBtn.textContent = soundLabel();
     });
 
@@ -415,8 +499,7 @@
 
     restartBtn.addEventListener('click', () => {
       closeModal();
-      store.started = false;
-      store.profile = { created: false, name: 'King Saud' };
+      resetCampaignData();
       saveStore();
       go('welcome', { toast: 'New campaign · Create your account' });
     });
@@ -504,6 +587,59 @@
     });
   }
 
+  /* ================= Company dossier ================= */
+
+  function companySheet(info, opts = {}) {
+    const cost = typeof opts.cost === 'number' ? opts.cost : 3.0;
+    const canInvest = typeof opts.onInvest === 'function';
+    const fullyExpanded = Number(info.meter) >= 100;
+    const treasury = Number(store.treasury) || 0;
+    const affordable = treasury + 0.0001 >= cost;
+    const meter = Math.max(0, Math.min(100, Number(info.meter) || 0));
+    const investDisabled = !canInvest || fullyExpanded || !affordable;
+    const investLabel = fullyExpanded
+      ? 'Fully expanded'
+      : !affordable
+        ? 'Treasury insufficient'
+        : `Invest ${cost.toFixed(1)}M · Expand`;
+
+    const wrap = openModal(`
+      <div class="mln-modal mln-modal-company" role="dialog" aria-modal="true" aria-labelledby="mlnCompanyTitle">
+        <div class="mln-modal-head">
+          <div>
+            <div class="mln-kicker">State Portfolio</div>
+            <h2 class="mln-modal-title" id="mlnCompanyTitle">${esc(info.name || 'Company')}</h2>
+          </div>
+          <button class="mln-close" type="button" data-mln-close aria-label="Close company dossier" title="Close">${X_ICON}</button>
+        </div>
+        <div class="mln-co-sub">${esc(info.meta || '')}</div>
+        <p class="mln-modal-copy">${esc(info.note || 'A state enterprise returning revenue to the national treasury each quarter.')}</p>
+        <div class="mln-co-grid">
+          <div class="mln-co-cell"><span>Annual revenue</span><b>${esc(info.revenueLabel || '—')}</b></div>
+          <div class="mln-co-cell"><span>Sector</span><b>${esc(info.sector || '—')}</b></div>
+          <div class="mln-co-cell"><span>Scale</span><b>${esc(info.scale || '—')}</b></div>
+          <div class="mln-co-cell"><span>Status</span><b>${esc(info.status || 'Operating')}</b></div>
+        </div>
+        <div class="mln-co-meter" aria-label="Output capacity ${meter}%">
+          <div class="mln-co-meter-top"><span>Output capacity</span><b>${meter}%</b></div>
+          <div class="mln-co-meter-track"><i style="width:${meter}%"></i></div>
+        </div>
+        <div class="mln-actions">
+          <button class="mln-pill-btn" type="button" data-mln-close>Close</button>
+          <button class="mln-pill-btn is-primary" type="button" id="mlnCoInvest"${investDisabled ? ' disabled' : ''}>${esc(investLabel)}</button>
+        </div>
+        <div class="mln-modal-foot">Treasury available: ${treasury.toFixed(1)}M</div>
+      </div>`);
+
+    const investBtn = $('#mlnCoInvest', wrap);
+    if (investBtn && canInvest && !investDisabled) {
+      investBtn.addEventListener('click', () => {
+        const result = opts.onInvest();
+        if (result !== false) closeModal();
+      });
+    }
+  }
+
   /* ================= Global keys ================= */
 
   document.addEventListener('keydown', (e) => {
@@ -528,25 +664,46 @@
     }
   }, true);
 
-  /* ================= Map HUD resource shortcuts ================= */
+  /* ================= HUD resource shortcuts (all screens) ================= */
 
-  function decorateMapChips() {
-    if (current !== 'map') return;
-    const map = {
-      Treasury: ['companies', 'Companies'],
-      Manpower: ['army', 'Army Command'],
-      Stability: ['state', 'State Control'],
-      Legitimacy: ['state', 'State Control'],
-    };
+  const CHIP_TARGETS = {
+    Treasury: ['companies', 'Companies'],
+    'National treasury': ['companies', 'Companies'],
+    'Companies founded': ['companies', 'Companies'],
+    Manpower: ['army', 'Army Command'],
+    'Active troops': ['army', 'Army Command'],
+    'Army readiness': ['army', 'Army Command'],
+    Stability: ['state', 'State Control'],
+    Legitimacy: ['state', 'State Control'],
+    'National stability': ['state', 'State Control'],
+    'National unrest': ['state', 'State Control'],
+    'City population': ['cities', 'Riyadh'],
+    'Public approval': ['cities', 'Riyadh'],
+    'Players online': ['chat', 'Chat'],
+  };
+
+  function decorateResourceChips() {
     $$('.res-chip').forEach((chip) => {
-      const info = map[(chip.getAttribute('title') || '').trim()];
+      const title = (chip.getAttribute('title') || '').trim();
+      const info = CHIP_TARGETS[title];
       if (!info) return;
       const [id, label] = info;
       chip.dataset.mlnChip = id;
       chip.setAttribute('role', 'link');
       chip.setAttribute('tabindex', '0');
-      chip.setAttribute('aria-label', `${chip.getAttribute('title')} · open ${label}`);
-      const jump = () => go(id);
+      const same = id === current;
+      chip.setAttribute('aria-label', same
+        ? `${title} · current value`
+        : `${title} · open ${label}`);
+      const valueEl = chip.querySelector('.res-value');
+      const jump = () => {
+        if (same) {
+          const value = valueEl ? valueEl.textContent.trim() : '';
+          toast(value ? `${title} · ${value}` : title);
+        } else {
+          go(id);
+        }
+      };
       chip.addEventListener('click', jump);
       chip.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -555,6 +712,32 @@
         }
       });
     });
+  }
+
+  function syncSoundButton() {
+    const sb = $('#soundBtn');
+    if (!sb) return;
+    sb.addEventListener('click', () => {
+      store.soundOn = !sb.classList.contains('muted');
+      saveStore();
+    });
+    if (store.soundOn === false) sb.classList.add('muted');
+    else sb.classList.remove('muted');
+    const muted = sb.classList.contains('muted');
+    sb.setAttribute('aria-pressed', String(muted));
+    sb.setAttribute('aria-label', muted ? 'Unmute sound' : 'Mute sound');
+    sb.title = muted ? 'Unmute sound' : 'Sound';
+  }
+
+  function syncSharedHud() {
+    const treasuryEl = $('.res-chip[title="Treasury"] .res-value');
+    if (treasuryEl && Number.isFinite(store.treasury)) {
+      treasuryEl.textContent = `${store.treasury.toFixed(1)}M`;
+    }
+    const stabilityEl = $('.res-chip[title="Stability"] .res-value');
+    if (stabilityEl && store.state && Number.isFinite(store.state.stability)) {
+      stabilityEl.textContent = `${store.state.stability}%`;
+    }
   }
 
   /* ================= Init ================= */
@@ -566,7 +749,9 @@
 
     mountTrigger();
     mountHub();
-    decorateMapChips();
+    decorateResourceChips();
+    syncSoundButton();
+    syncSharedHud();
     refreshHome();
   }
 
@@ -586,6 +771,8 @@
     openSettings,
     confirmQuit,
     tradeOffer,
+    companySheet,
+    resetCampaignData,
     toast,
   };
 
