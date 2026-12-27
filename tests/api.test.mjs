@@ -18,6 +18,7 @@ const { isAdminUser } = await import('../api/_lib/auth.js');
 const { probeHealth } = await import('../api/_lib/health.js');
 const servers = await import('../api/_lib/servers.js');
 const hostakaProxy = await import('../api/hostaka/[...path].js');
+const adminRouter = await import('../api/admin/[...path].js');
 const cronHandler = await import('../api/cron/check-servers.js');
 
 const SHA = 'b'.repeat(64);
@@ -295,6 +296,26 @@ test('runStaleChecks refreshes stale published servers', async () => {
   } finally {
     globalThis.fetch = originalFetch;
     await servers.deleteServerRow(await servers.getServerRow(row.id), actor);
+  }
+});
+
+test('admin catch-all router maps routes and enforces auth', async () => {
+  const cases = [
+    { url: '/api/admin/events', method: 'GET', status: 401 },
+    { url: '/api/admin/events', method: 'POST', status: 405 },
+    { url: '/api/admin/lookup-owner?username=x', method: 'GET', status: 401 },
+    { url: '/api/admin/servers', method: 'GET', status: 401 },
+    { url: '/api/admin/servers/srv_1', method: 'GET', status: 401 },
+    { url: '/api/admin/servers/srv_1/check', method: 'POST', status: 401 },
+    { url: '/api/admin/servers/srv_1/checks', method: 'GET', status: 401 },
+    { url: '/api/admin/servers/srv_1/verify', method: 'POST', status: 401 },
+    { url: '/api/admin/does-not-exist', method: 'GET', status: 404 },
+    { url: '/api/admin/servers/srv_1/nope', method: 'GET', status: 404 },
+  ];
+  for (const item of cases) {
+    const res = mockResponse();
+    await adminRouter.default({ url: item.url, method: item.method, headers: {}, query: {} }, res);
+    assert.equal(res.statusCode, item.status, `${item.method} ${item.url}`);
   }
 });
 

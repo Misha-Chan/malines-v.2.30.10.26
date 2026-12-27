@@ -1,13 +1,13 @@
-import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../../_lib/http.js';
-import { requireAdmin } from '../../_lib/auth.js';
-import { inspectRepo } from '../../_lib/github.js';
-import { getHostakaProfile } from '../../_lib/hostaka.js';
+import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { inspectRepo } from '../../github.js';
+import { getHostakaProfile } from '../../hostaka.js';
 import {
   deleteServerRow,
   getServerRow,
   toAdminServer,
   updateServerRow,
-} from '../../_lib/servers.js';
+} from '../../servers.js';
 
 function serverKey(req) {
   return decodeURIComponent(String(req.query?.id || ''));
@@ -77,4 +77,3 @@ export default wrap(async (req, res) => {
   sendJson(res, 200, { ok: true, server: toAdminServer(updated), report });
 });
 
-export const config = { maxDuration: 30 };

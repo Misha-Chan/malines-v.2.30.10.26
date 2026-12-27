@@ -1,14 +1,14 @@
-import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../../_lib/http.js';
-import { requireAdmin } from '../../_lib/auth.js';
-import { inspectRepo } from '../../_lib/github.js';
-import { getHostakaProfile } from '../../_lib/hostaka.js';
+import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { inspectRepo } from '../../github.js';
+import { getHostakaProfile } from '../../hostaka.js';
 import {
   createServer,
   getRegistryStats,
   listAdminServers,
   runCheckForServer,
   toAdminServer,
-} from '../../_lib/servers.js';
+} from '../../servers.js';
 
 export default wrap(async (req, res) => {
   if (req.method === 'GET') {
@@ -70,4 +70,3 @@ export default wrap(async (req, res) => {
   });
 });
 
-export const config = { maxDuration: 30 };

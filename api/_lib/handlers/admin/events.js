@@ -1,6 +1,6 @@
-import { getQuery, methodNotAllowed, sendJson, wrap } from '../_lib/http.js';
-import { requireAdmin } from '../_lib/auth.js';
-import { listAdminEvents } from '../_lib/servers.js';
+import { getQuery, methodNotAllowed, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { listAdminEvents } from '../../servers.js';
 
 export default wrap(async (req, res) => {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);

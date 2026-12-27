@@ -1,6 +1,6 @@
-import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../_lib/http.js';
-import { requireAdmin } from '../_lib/auth.js';
-import { inspectRepo } from '../_lib/github.js';
+import { asString, HttpError, methodNotAllowed, readJsonBody, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { inspectRepo } from '../../github.js';
 
 export default wrap(async (req, res) => {
   if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
@@ -12,4 +12,3 @@ export default wrap(async (req, res) => {
   sendJson(res, 200, { ok: true, report });
 });
 
-export const config = { maxDuration: 30 };

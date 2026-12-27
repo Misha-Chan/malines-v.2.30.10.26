@@ -1,6 +1,6 @@
-import { asString, getQuery, HttpError, methodNotAllowed, sendJson, wrap } from '../_lib/http.js';
-import { requireAdmin } from '../_lib/auth.js';
-import { getHostakaProfile } from '../_lib/hostaka.js';
+import { asString, getQuery, HttpError, methodNotAllowed, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { getHostakaProfile } from '../../hostaka.js';
 
 export default wrap(async (req, res) => {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);

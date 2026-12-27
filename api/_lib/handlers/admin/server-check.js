@@ -1,6 +1,6 @@
-import { HttpError, methodNotAllowed, sendJson, wrap } from '../../../_lib/http.js';
-import { requireAdmin } from '../../../_lib/auth.js';
-import { getServerRow, runCheckForServer, toAdminServer } from '../../../_lib/servers.js';
+import { HttpError, methodNotAllowed, sendJson, wrap } from '../../http.js';
+import { requireAdmin } from '../../auth.js';
+import { getServerRow, runCheckForServer, toAdminServer } from '../../servers.js';
 
 export default wrap(async (req, res) => {
   if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
@@ -23,4 +23,3 @@ export default wrap(async (req, res) => {
   });
 });
 
-export const config = { maxDuration: 20 };
