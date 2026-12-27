@@ -17,6 +17,7 @@ const { validateManifest } = await import('../api/_lib/manifest.js');
 const { isAdminUser } = await import('../api/_lib/auth.js');
 const { probeHealth } = await import('../api/_lib/health.js');
 const servers = await import('../api/_lib/servers.js');
+const { requestJson } = await import('../src/site/api.js');
 const hostakaProxy = await import('../api/hostaka/[...path].js');
 const adminRouter = await import('../api/admin/[...path].js');
 const cronHandler = await import('../api/cron/check-servers.js');
@@ -296,6 +297,47 @@ test('runStaleChecks refreshes stale published servers', async () => {
   } finally {
     globalThis.fetch = originalFetch;
     await servers.deleteServerRow(await servers.getServerRow(row.id), actor);
+  }
+});
+
+test('Vercel config rewrites nested API paths and stays under Hobby function limit', async () => {
+  const { readFile, readdir } = await import('node:fs/promises');
+  const { fileURLToPath } = await import('node:url');
+  const root = fileURLToPath(new URL('..', import.meta.url));
+  const config = JSON.parse(await readFile(join(root, 'vercel.json'), 'utf8'));
+  const rewrites = config.rewrites || [];
+  assert.ok(
+    rewrites.some(
+      (item) => item.source === '/api/hostaka/:path*' && item.destination === '/api/hostaka/[...path]',
+    ),
+  );
+  assert.ok(
+    rewrites.some(
+      (item) => item.source === '/api/admin/:path*' && item.destination === '/api/admin/[...path]',
+    ),
+  );
+
+  const entries = await readdir(join(root, 'api'), { recursive: true });
+  const functions = entries.filter(
+    (entry) => entry.endsWith('.js') && !entry.split(/[\\/]/).some((part) => part.startsWith('_')),
+  );
+  assert.ok(functions.length <= 12, `too many Vercel functions: ${functions.length}`);
+});
+
+test('requestJson formats object-shaped API errors as readable text', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () =>
+    new Response(JSON.stringify({ error: { code: '404', message: 'The page could not be found' } }), {
+      status: 404,
+      headers: { 'content-type': 'application/json' },
+    });
+  try {
+    await assert.rejects(
+      () => requestJson('/api/hostaka/api/login', { method: 'POST', auth: false, body: {} }),
+      (error) => error.message === 'The page could not be found',
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
   }
 });
 

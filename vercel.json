@@ -20,6 +20,10 @@
       "headers": [{ "key": "Cache-Control", "value": "no-store" }]
     }
   ],
+  "rewrites": [
+    { "source": "/api/hostaka/:path*", "destination": "/api/hostaka/[...path]" },
+    { "source": "/api/admin/:path*", "destination": "/api/admin/[...path]" }
+  ],
   "redirects": [
     { "source": "/ui", "destination": "/design/landscape-ui/", "permanent": false },
     { "source": "/ui/", "destination": "/design/landscape-ui/", "permanent": false },

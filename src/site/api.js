@@ -62,6 +62,25 @@ function setToken(next) {
   }
 }
 
+function errorText(value, depth = 0) {
+  if (!value || depth > 3) return '';
+  if (typeof value === 'string') return value.trim();
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      const text = errorText(item, depth + 1);
+      if (text) return text;
+    }
+    return '';
+  }
+  if (typeof value === 'object') {
+    for (const key of ['error', 'message', 'detail', 'msg', 'description']) {
+      const text = errorText(value[key], depth + 1);
+      if (text) return text;
+    }
+  }
+  return '';
+}
+
 export async function requestJson(path, { method = 'GET', body, auth = true } = {}) {
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -85,7 +104,9 @@ export async function requestJson(path, { method = 'GET', body, auth = true } = 
   }
   if (!response.ok) {
     const message =
-      (data && (data.error || data.message)) ||
+      errorText(data?.error) ||
+      errorText(data?.message) ||
+      errorText(data) ||
       (response.status === 404 ? 'العنصر المطلوب غير موجود' : `فشل الطلب (HTTP ${response.status})`);
     throw new ApiError(response.status, message, data);
   }
