@@ -3,15 +3,15 @@
    ========================================================= */
 
 :root {
-  --bg: #040a08;
-  --ink: #d9e4da;
-  --ink-soft: #a9c0b2;
-  --ink-dim: #7f9a8c;
-  --gold: #a3bcad;
-  --gold-hi: #dbe7dd;
-  --gold-deep: #627f70;
-  --line: rgba(190, 210, 198, 0.16);
-  --glass: rgba(7, 19, 15, 0.46);
+  --bg: #050709;
+  --ink: #dadfe3;
+  --ink-soft: #acb5bd;
+  --ink-dim: #828d97;
+  --gold: #d9a14a;
+  --gold-hi: #f4e2c4;
+  --gold-deep: #8f5b22;
+  --line: rgba(192, 201, 208, 0.16);
+  --glass: rgba(9, 13, 17, 0.46);
   --font-display: 'Metal Mania', 'Cinzel', serif;
   --font-quote: 'Cormorant Garamond', Georgia, serif;
   --font-caps: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
@@ -31,7 +31,7 @@ html, body {
 body {
   margin: 0;
   overflow: hidden;
-  background: #030806;
+  background: #040607;
   color: var(--ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -50,7 +50,7 @@ button {
 }
 
 button:focus-visible {
-  outline: 1.5px solid rgba(214, 228, 218, 0.85);
+  outline: 1.5px solid rgba(216, 221, 226, 0.85);
   outline-offset: 2px;
 }
 
@@ -60,9 +60,9 @@ button:focus-visible {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(900px 620px at 26% 18%, rgba(40, 100, 80, 0.36), transparent 62%),
+    radial-gradient(900px 620px at 26% 18%, rgba(47, 72, 93, 0.36), transparent 62%),
     radial-gradient(760px 560px at 82% 88%, rgba(170, 126, 48, 0.16), transparent 60%),
-    linear-gradient(160deg, #07130f 0%, #040b08 48%, #020605 100%);
+    linear-gradient(160deg, #090d11 0%, #05080a 48%, #030405 100%);
 }
 
 .ambient::after {
@@ -90,7 +90,7 @@ button:focus-visible {
   height: calc(var(--h) + var(--bezel) * 2);
   padding: var(--bezel);
   border-radius: 48px;
-  background: linear-gradient(148deg, #27332d 0%, #0a110e 22%, #060b09 55%, #0c1411 78%, #26322c 100%);
+  background: linear-gradient(148deg, #282d32 0%, #0b0e10 22%, #07090a 55%, #0d1013 78%, #272c31 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     inset 0 -1px 0 rgba(0, 0, 0, 0.6),
@@ -109,7 +109,7 @@ button:focus-visible {
   top: -3px;
   height: 3px;
   border-radius: 3px 3px 0 0;
-  background: linear-gradient(180deg, #33423a, #18231e);
+  background: linear-gradient(180deg, #353b40, #191e22);
   box-shadow: 0 -1px 0 rgba(255, 255, 255, 0.08);
 }
 
@@ -129,7 +129,7 @@ button:focus-visible {
   height: 100%;
   border-radius: 39px;
   overflow: hidden;
-  background: #05100c;
+  background: #070b0e;
   isolation: isolate;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.65);
 }
@@ -158,7 +158,7 @@ body.full .device {
   height: 100vh;
   padding: 0;
   border-radius: 0;
-  background: #05100c;
+  background: #070b0e;
   box-shadow: none;
   transform: none !important;
 }
@@ -183,17 +183,16 @@ body.full .screen {
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: #07130f;
+  background: #090d11;
 }
 
-/* Original orientation: the dark architecture sits on the left (LTR reading side)
-   and the bright mist opens on the right. */
+/* Night shrine: the misty torii and lanterns sit on the right of the dark reading column. */
 .scene-img {
   position: absolute;
   inset: -5%;
-  background: url('assets/atrium.jpg') center 44% / cover no-repeat;
+  background: url('assets/atrium.jpg') center 42% / cover no-repeat;
   transform: scale(1.04);
-  filter: saturate(1.06) contrast(1.05) brightness(0.94);
+  filter: saturate(0.92) contrast(1.08) brightness(0.88);
   animation: kenburns 34s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -211,7 +210,7 @@ body.full .screen {
   height: 150%;
   left: -14%;
   top: -36%;
-  background: radial-gradient(closest-side, rgba(196, 226, 210, 0.36), rgba(196, 226, 210, 0) 72%);
+  background: radial-gradient(closest-side, rgba(199, 212, 223, 0.36), rgba(199, 212, 223, 0) 72%);
   animation: fogA 24s ease-in-out infinite alternate;
 }
 
@@ -220,7 +219,7 @@ body.full .screen {
   height: 92%;
   left: 20%;
   top: 24%;
-  background: radial-gradient(closest-side, rgba(164, 208, 186, 0.22), rgba(164, 208, 186, 0) 72%);
+  background: radial-gradient(closest-side, rgba(169, 187, 203, 0.22), rgba(169, 187, 203, 0) 72%);
   animation: fogB 30s ease-in-out infinite alternate;
 }
 
@@ -231,23 +230,24 @@ body.full .screen {
   background:
     /* legibility scrim from the left (LTR) edge */
     linear-gradient(to right,
-      rgba(3, 10, 8, 0.95) 0%,
-      rgba(3, 10, 8, 0.9) 24%,
-      rgba(3, 10, 8, 0.68) 44%,
-      rgba(3, 10, 8, 0.22) 64%,
-      rgba(3, 10, 8, 0) 82%),
+      rgba(4, 6, 8, 0.96) 0%,
+      rgba(4, 6, 8, 0.9) 24%,
+      rgba(4, 6, 8, 0.68) 44%,
+      rgba(4, 6, 8, 0.22) 64%,
+      rgba(4, 6, 8, 0) 82%),
     /* top & bottom cinematic falloff */
     linear-gradient(to bottom,
-      rgba(2, 8, 6, 0.6) 0%,
-      rgba(2, 8, 6, 0) 22%,
-      rgba(2, 8, 6, 0) 70%,
-      rgba(2, 8, 6, 0.7) 100%),
+      rgba(3, 5, 7, 0.62) 0%,
+      rgba(3, 5, 7, 0) 22%,
+      rgba(3, 5, 7, 0) 70%,
+      rgba(3, 5, 7, 0.72) 100%),
     /* soften the bright upper-right corner behind status icons & tools */
-    radial-gradient(46% 95% at 100% 0%, rgba(3, 10, 8, 0.5), transparent 70%),
-    /* cool emerald wash on the open side */
-    radial-gradient(90% 120% at 74% 44%, rgba(48, 118, 90, 0.18), transparent 58%),
-    /* faint warm accent floor */
-    linear-gradient(155deg, rgba(160, 120, 44, 0.08), transparent 42%);
+    radial-gradient(46% 95% at 100% 0%, rgba(4, 7, 9, 0.5), transparent 70%),
+    /* cold mist wash on the open side */
+    radial-gradient(90% 120% at 74% 44%, rgba(80, 105, 126, 0.2), transparent 58%),
+    /* lantern warmth near the shrine courtyard */
+    radial-gradient(58% 82% at 48% 62%, rgba(225, 151, 24, 0.09), transparent 66%),
+    linear-gradient(155deg, rgba(225, 151, 24, 0.05), transparent 42%);
 }
 
 .scene-grain {
@@ -303,10 +303,10 @@ body.full .screen {
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: rgba(6, 17, 13, 0.52);
-  border: 1px solid rgba(200, 218, 206, 0.2);
+  background: rgba(8, 12, 15, 0.52);
+  border: 1px solid rgba(202, 209, 216, 0.2);
   box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
-  color: #d5e0d6;
+  color: #d6dbdf;
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   transition: color 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease), transform 0.25s var(--ease);
@@ -323,9 +323,9 @@ body.full .screen {
 }
 
 .util-btn:hover {
-  color: #e4eee5;
-  border-color: rgba(190, 212, 200, 0.5);
-  background: rgba(12, 28, 22, 0.6);
+  color: #e5e9ed;
+  border-color: rgba(192, 202, 210, 0.5);
+  background: rgba(14, 20, 26, 0.6);
 }
 
 .util-btn:active {
@@ -336,7 +336,7 @@ body.full .screen {
 #soundBtn.muted .ico-on { display: none; }
 #soundBtn.muted .ico-off { display: block; }
 #soundBtn.muted {
-  color: rgba(206, 222, 212, 0.55);
+  color: rgba(208, 214, 220, 0.55);
 }
 
 /* ----- main column ----- */
@@ -360,7 +360,7 @@ body.full .screen {
   letter-spacing: 0.2em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: #9db5a7;
+  color: #a0aab2;
 }
 
 .eyebrow-text {
@@ -374,7 +374,7 @@ body.full .screen {
   background: var(--gold);
   transform: rotate(45deg);
   flex: none;
-  box-shadow: 0 0 10px rgba(163, 188, 173, 0.45);
+  box-shadow: 0 0 12px rgba(217, 161, 74, 0.55);
   order: 2; /* sits after the text in RTL (to its left) */
 }
 
@@ -382,7 +382,7 @@ body.full .screen {
   order: 3;
   width: 30px;
   height: 1px;
-  background: linear-gradient(to right, rgba(163, 188, 173, 0.65), rgba(163, 188, 173, 0));
+  background: linear-gradient(to right, rgba(166, 176, 185, 0.65), rgba(166, 176, 185, 0));
 }
 
 .title {
@@ -395,11 +395,11 @@ body.full .screen {
   letter-spacing: 0.035em;
   text-transform: uppercase;
   color: var(--gold-hi);
-  background: linear-gradient(178deg, #e4ede4 4%, #b9cdbf 38%, #86a293 70%, #5f7c6d 100%);
+  background: linear-gradient(178deg, #f8ecd8 4%, #ecd0a2 36%, #c99047 70%, #865723 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 26px rgba(170, 200, 182, 0.14));
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.58)) drop-shadow(0 0 28px rgba(225, 160, 70, 0.18));
   white-space: nowrap;
 }
 
@@ -411,7 +411,7 @@ body.full .screen {
   font-size: 22px;
   line-height: 1.3;
   letter-spacing: 0.01em;
-  color: #a9c0b2;
+  color: #acb5bd;
   text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
 }
 
@@ -421,7 +421,7 @@ body.full .screen {
   max-width: 100%;
   height: 1px;
   margin: 11px 0 10px;
-  background: linear-gradient(to right, rgba(163, 188, 173, 0.55), rgba(163, 188, 173, 0.14) 55%, rgba(163, 188, 173, 0));
+  background: linear-gradient(to right, rgba(166, 176, 185, 0.55), rgba(166, 176, 185, 0.14) 55%, rgba(166, 176, 185, 0));
 }
 
 .rule i {
@@ -433,7 +433,7 @@ body.full .screen {
   margin-top: -2.5px;
   background: var(--gold);
   transform: rotate(45deg);
-  box-shadow: 0 0 10px rgba(163, 188, 173, 0.4);
+  box-shadow: 0 0 12px rgba(217, 161, 74, 0.5);
 }
 
 /* ----- menu ----- */
@@ -456,7 +456,7 @@ body.full .screen {
   height: 36px;
   padding: 0 10px;
   border-radius: 9px;
-  color: #98b0a2;
+  color: #9ba5ad;
   font-family: var(--font-display);
   font-weight: 400;
   font-size: 20px;
@@ -471,7 +471,7 @@ body.full .screen {
   width: 3px;
   height: 9px;
   border-radius: 3px;
-  background: rgba(190, 210, 198, 0.18);
+  background: rgba(192, 201, 208, 0.18);
   flex: none;
   transition: height 0.28s var(--ease), background 0.28s var(--ease), box-shadow 0.28s var(--ease);
 }
@@ -489,7 +489,7 @@ body.full .screen {
   font-size: 16px;
   letter-spacing: 0;
   text-transform: none;
-  color: rgba(168, 190, 178, 0.52);
+  color: rgba(170, 180, 188, 0.52);
   white-space: nowrap;
   padding-top: 1px;
   transition: color 0.24s var(--ease);
@@ -497,27 +497,27 @@ body.full .screen {
 
 .menu-item:hover {
   color: var(--ink);
-  background: linear-gradient(to right, rgba(190, 210, 198, 0.07), rgba(190, 210, 198, 0));
+  background: linear-gradient(to right, rgba(192, 201, 208, 0.07), rgba(192, 201, 208, 0));
 }
 
 .menu-item:hover .meta {
-  color: rgba(196, 214, 203, 0.72);
+  color: rgba(198, 205, 212, 0.72);
 }
 
 .menu-item.active {
   color: var(--gold-hi);
-  background: linear-gradient(to right, rgba(190, 210, 198, 0.15), rgba(190, 210, 198, 0.045) 52%, rgba(190, 210, 198, 0));
+  background: linear-gradient(to right, rgba(225, 167, 76, 0.18), rgba(225, 167, 76, 0.055) 52%, rgba(225, 167, 76, 0));
   text-shadow: 0 1px 14px rgba(0, 0, 0, 0.55);
 }
 
 .menu-item.active .sig {
   height: 20px;
   background: linear-gradient(180deg, var(--gold-hi), var(--gold-deep));
-  box-shadow: 0 0 12px rgba(180, 204, 190, 0.42);
+  box-shadow: 0 0 14px rgba(225, 167, 76, 0.45);
 }
 
 .menu-item.active .meta {
-  color: rgba(208, 224, 213, 0.78);
+  color: rgba(210, 216, 222, 0.78);
 }
 
 /* ----- footer ----- */
@@ -534,7 +534,7 @@ body.full .screen {
   font-weight: 600;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: rgba(176, 198, 185, 0.72);
+  color: rgba(178, 188, 196, 0.72);
   text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
   z-index: 3;
 }
@@ -547,14 +547,14 @@ body.full .screen {
   width: 3px;
   height: 3px;
   border-radius: 50%;
-  background: rgba(163, 188, 173, 0.6);
+  background: rgba(166, 176, 185, 0.6);
 }
 
 .foot-version bdi {
   font-family: var(--font-caps);
   font-weight: 700;
   letter-spacing: 0.12em;
-  color: rgba(214, 228, 218, 0.94);
+  color: rgba(216, 221, 226, 0.94);
 }
 
 /* ================= Reveal motion ================= */
@@ -589,12 +589,12 @@ body.instant .reveal {
   max-width: 72%;
   padding: 8px 18px 9px;
   border-radius: 999px;
-  background: rgba(6, 17, 13, 0.86);
-  border: 1px solid rgba(190, 210, 198, 0.2);
+  background: rgba(8, 12, 15, 0.86);
+  border: 1px solid rgba(192, 201, 208, 0.2);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
-  color: #d7e2d8;
+  color: #d8dde1;
   font-size: 15.5px;
   font-family: var(--font-quote);
   font-weight: 500;
@@ -625,7 +625,7 @@ body.instant .reveal {
   align-items: center;
   justify-content: space-between;
   direction: ltr;
-  color: #e4ede6;
+  color: #e5e9ec;
   font-family: var(--font-caps);
   font-size: 10px;
   letter-spacing: 0.06em;
@@ -657,7 +657,7 @@ body.instant .reveal {
   position: relative;
   width: 21px;
   height: 10.5px;
-  border: 1.2px solid rgba(228, 237, 230, 0.78);
+  border: 1.2px solid rgba(229, 233, 236, 0.78);
   border-radius: 3px;
   padding: 1.2px;
   display: block;
@@ -668,7 +668,7 @@ body.instant .reveal {
   width: 72%;
   height: 100%;
   border-radius: 1px;
-  background: #e4ede6;
+  background: #e5e9ec;
 }
 
 .sb-batt::after {
@@ -679,7 +679,7 @@ body.instant .reveal {
   width: 1.8px;
   height: 4px;
   border-radius: 0 1px 1px 0;
-  background: rgba(228, 237, 230, 0.7);
+  background: rgba(229, 233, 236, 0.7);
 }
 
 /* Landscape punch-hole camera on the left edge */
@@ -701,7 +701,7 @@ body.instant .reveal {
   width: 11.5px;
   height: 11.5px;
   border-radius: 50%;
-  background: radial-gradient(circle at 62% 38%, #101b1c 0%, #020504 55%, #000 100%);
+  background: radial-gradient(circle at 62% 38%, #11161b 0%, #020405 55%, #000 100%);
   box-shadow:
     0 0 0 1.5px rgba(0, 0, 0, 0.85),
     0 0 0 2.5px rgba(255, 255, 255, 0.06);
@@ -716,7 +716,7 @@ body.instant .reveal {
   height: 4px;
   margin-left: -64px;
   border-radius: 4px;
-  background: rgba(222, 232, 224, 0.55);
+  background: rgba(223, 227, 231, 0.55);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
   z-index: 20;
   pointer-events: none;
