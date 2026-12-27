@@ -1,10 +1,10 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 
-const rootHtml = decodeURIComponent(new URL('./index.html', import.meta.url).pathname);
-const qzumHtml = decodeURIComponent(new URL('./qzum.html', import.meta.url).pathname);
+const page = (rel) => fileURLToPath(new URL(rel, import.meta.url));
 
 export default defineConfig({
-  base: './',
+  base: '/',
   server: {
     host: true,
     port: 5173,
@@ -15,8 +15,9 @@ export default defineConfig({
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       input: {
-        main: rootHtml,
-        qzum: qzumHtml,
+        home: page('./index.html'),
+        servers: page('./servers/index.html'),
+        admin: page('./admin/index.html'),
       },
     },
   },

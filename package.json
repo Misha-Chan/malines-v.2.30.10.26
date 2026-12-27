@@ -1,23 +1,22 @@
 {
-  "name": "malines-community",
+  "name": "malines-site",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
-  "description": "Malines Community — landing / waiting page for the not-yet-launched strategy platform.",
+  "description": "Malines — official website: server registry, admin publishing tools, and Hostaka account entry.",
   "engines": {
     "node": "22.x"
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/copy-ui.mjs",
-    "preview": "vite preview"
+    "build": "vite build && node scripts/copy-ui.mjs",
+    "preview": "vite preview",
+    "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "@libsql/client": "^0.14.0"
   },
   "devDependencies": {
-    "@types/three": "^0.187.0",
-    "typescript": "^7.0.2",
     "vite": "^8.3.5"
   }
 }

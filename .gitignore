@@ -19,3 +19,5 @@ android/app/build
 android/.idea
 android/*.iml
 *.apk
+
+.data
