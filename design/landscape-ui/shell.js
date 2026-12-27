@@ -583,7 +583,7 @@
         </div>
         <div class="mln-set-list">
           <div class="mln-set-row">
-            <div><div class="mln-set-name">Sound</div><div class="mln-set-desc">Interface audio and alerts</div></div>
+            <div><div class="mln-set-name">Sound</div><div class="mln-set-desc">Background music and interface alerts</div></div>
             <button class="mln-pill-btn" type="button" id="mlnSetSound">${soundLabel()}</button>
           </div>
           <div class="mln-set-row">
@@ -621,6 +621,7 @@
       } else {
         store.soundOn = store.soundOn === false;
         toast(store.soundOn ? 'Sound on' : 'Sound muted');
+        applyMusicState();
       }
       saveStore();
       soundBtn.textContent = soundLabel();
@@ -866,6 +867,197 @@
     });
   }
 
+  /* ================= Background music ================= */
+  const MUSIC_SRC = new URL('assets/music01.mp3', ROOT).href;
+  const MUSIC_KEY = 'malines.music.pos.v1';
+  const MUSIC_VOLUME = 0.42;
+  let music = null;
+  let musicFadeTimer = 0;
+  let musicSavedAt = 0;
+  let musicIntentionalPause = false;
+  let musicUnlockInstalled = false;
+  let musicUnlockCleanup = null;
+
+  function musicEnabled() {
+    const sb = $('#soundBtn');
+    if (sb) return !sb.classList.contains('muted');
+    return store.soundOn !== false;
+  }
+
+  function setMusicVolume(value) {
+    if (!music) return;
+    try { music.volume = Math.max(0, Math.min(1, value)); } catch (_) { /* noop */ }
+  }
+
+  function cancelMusicFade() {
+    if (musicFadeTimer) {
+      clearInterval(musicFadeTimer);
+      musicFadeTimer = 0;
+    }
+  }
+
+  function fadeMusic(target, ms, done) {
+    if (!music) { if (done) done(); return; }
+    cancelMusicFade();
+    const from = music.volume;
+    const started = performance.now();
+    const duration = Math.max(1, ms);
+    musicFadeTimer = setInterval(() => {
+      if (!music) { cancelMusicFade(); return; }
+      const t = Math.min(1, (performance.now() - started) / duration);
+      setMusicVolume(from + (target - from) * t);
+      if (t >= 1) {
+        cancelMusicFade();
+        if (done) done();
+      }
+    }, 30);
+  }
+
+  function saveMusicPosition() {
+    if (!music) return;
+    try {
+      if (music.currentTime > 0.05) {
+        sessionStorage.setItem(MUSIC_KEY, String(music.currentTime));
+      }
+    } catch (_) { /* noop */ }
+  }
+
+  function restoreMusicPosition() {
+    if (!music) return;
+    try {
+      const saved = Number(sessionStorage.getItem(MUSIC_KEY) || '0');
+      const duration = Number.isFinite(music.duration) && music.duration > 0 ? music.duration : 53.5;
+      if (Number.isFinite(saved) && saved > 1 && saved < duration - 0.5) {
+        music.currentTime = saved;
+      }
+    } catch (_) { /* noop */ }
+  }
+
+  function unbindMusicUnlock() {
+    if (musicUnlockCleanup) {
+      musicUnlockCleanup();
+      musicUnlockCleanup = null;
+    }
+    musicUnlockInstalled = false;
+  }
+
+  function bindMusicUnlock() {
+    if (musicUnlockInstalled) return;
+    musicUnlockInstalled = true;
+    const handler = (e) => {
+      if (e.type === 'pointerdown' && e.target && e.target.closest && e.target.closest('#soundBtn')) return;
+      unbindMusicUnlock();
+      if (musicEnabled()) startMusic();
+    };
+    document.addEventListener('pointerdown', handler, true);
+    document.addEventListener('keydown', handler, true);
+    document.addEventListener('touchstart', handler, true);
+    musicUnlockCleanup = () => {
+      document.removeEventListener('pointerdown', handler, true);
+      document.removeEventListener('keydown', handler, true);
+      document.removeEventListener('touchstart', handler, true);
+    };
+  }
+
+  function startMusic() {
+    if (!music || !musicEnabled()) return;
+    cancelMusicFade();
+    musicIntentionalPause = false;
+    if (music.paused) {
+      // Start audible immediately so browser autoplay policies can decide;
+      // muted autoplay that is later unmuted gets paused by Firefox.
+      setMusicVolume(MUSIC_VOLUME);
+      try {
+        const playing = music.play();
+        if (playing && typeof playing.then === 'function') {
+          playing.then(() => {
+            if (!musicEnabled()) {
+              stopMusic(true);
+              return;
+            }
+            unbindMusicUnlock();
+          }).catch(() => {
+            setMusicVolume(0);
+            bindMusicUnlock();
+          });
+        } else {
+          unbindMusicUnlock();
+        }
+      } catch (_) {
+        setMusicVolume(0);
+        bindMusicUnlock();
+      }
+    } else if (music.volume < MUSIC_VOLUME - 0.005) {
+      fadeMusic(MUSIC_VOLUME, 260);
+    }
+  }
+
+  function stopMusic(immediate = false) {
+    if (!music) return;
+    musicIntentionalPause = true;
+    if (immediate) {
+      cancelMusicFade();
+      setMusicVolume(0);
+      try { music.pause(); } catch (_) { /* noop */ }
+      return;
+    }
+    if (music.paused) {
+      cancelMusicFade();
+      setMusicVolume(0);
+      return;
+    }
+    fadeMusic(0, 260, () => {
+      musicIntentionalPause = true;
+      try { music.pause(); } catch (_) { /* noop */ }
+    });
+  }
+
+  function applyMusicState() {
+    if (!music) return;
+    const sb = $('#soundBtn');
+    const on = sb ? !sb.classList.contains('muted') : store.soundOn !== false;
+    if (store.soundOn !== on) {
+      store.soundOn = on;
+      saveStore();
+    }
+    if (on) startMusic();
+    else stopMusic(false);
+  }
+
+  function setupMusic() {
+    try {
+      music = new Audio(MUSIC_SRC);
+      music.loop = true;
+      music.preload = 'auto';
+      music.volume = 0;
+      music.addEventListener('loadedmetadata', restoreMusicPosition);
+      if (music.readyState >= 1) restoreMusicPosition();
+      music.addEventListener('timeupdate', () => {
+        const now = performance.now();
+        if (now - musicSavedAt > 900) {
+          musicSavedAt = now;
+          saveMusicPosition();
+        }
+      });
+      music.addEventListener('pause', () => {
+        if (musicIntentionalPause || !musicEnabled()) return;
+        saveMusicPosition();
+        bindMusicUnlock();
+      });
+      window.addEventListener('pagehide', saveMusicPosition);
+      window.addEventListener('beforeunload', saveMusicPosition);
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') saveMusicPosition();
+      });
+    } catch (_) {
+      music = null;
+      return;
+    }
+    const sb = $('#soundBtn');
+    if (sb) sb.addEventListener('click', applyMusicState);
+    applyMusicState();
+  }
+
   function syncSoundButton() {
     const sb = $('#soundBtn');
     if (!sb) return;
@@ -903,6 +1095,7 @@
     mountHub();
     decorateResourceChips();
     syncSoundButton();
+    setupMusic();
     syncSharedHud();
     refreshHome();
   }
@@ -930,6 +1123,13 @@
     companySheet,
     resetCampaignData,
     toast,
+    music: {
+      get audio() { return music; },
+      get enabled() { return musicEnabled(); },
+      play: startMusic,
+      pause: () => stopMusic(false),
+      sync: applyMusicState,
+    },
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
