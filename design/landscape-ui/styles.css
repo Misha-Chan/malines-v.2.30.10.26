@@ -189,12 +189,36 @@ body.full .screen {
 /* Night shrine: the misty torii and lanterns sit on the right of the dark reading column. */
 .scene-img {
   position: absolute;
-  inset: -5%;
+  inset: -7%;
   background: url('assets/atrium.jpg') center 42% / cover no-repeat;
-  transform: scale(1.04);
+  transform: scale(1.06);
+  transform-origin: 58% 50%;
   filter: saturate(0.92) contrast(1.08) brightness(0.88);
-  animation: kenburns 34s ease-in-out infinite alternate;
+  animation: kenburns 22s ease-in-out infinite alternate;
   will-change: transform;
+}
+
+/* Drifting lantern embers over the shrine mist */
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: -12% -6% -8%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.6;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(255, 204, 110, 0.95) 0 1.2px, transparent 3px),
+    radial-gradient(circle at 72% 58%, rgba(255, 176, 64, 0.85) 0 1.6px, transparent 3.6px),
+    radial-gradient(circle at 44% 82%, rgba(255, 224, 154, 0.7) 0 1.1px, transparent 2.6px),
+    radial-gradient(circle at 88% 12%, rgba(255, 182, 74, 0.62) 0 1.2px, transparent 2.4px);
+  background-size: 240px 200px, 310px 260px, 180px 160px, 360px 300px;
+  background-repeat: repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 158, 44, 0.8));
+  mix-blend-mode: screen;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.06) 30%, rgba(0, 0, 0, 0.72) 48%, #000 68%, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.06) 30%, rgba(0, 0, 0, 0.72) 48%, #000 68%, #000 100%);
+  animation: embers 32s linear infinite, emberPulse 4.4s ease-in-out infinite alternate;
+  will-change: background-position, opacity;
 }
 
 .scene-fog {
@@ -210,17 +234,17 @@ body.full .screen {
   height: 150%;
   left: -14%;
   top: -36%;
-  background: radial-gradient(closest-side, rgba(199, 212, 223, 0.36), rgba(199, 212, 223, 0) 72%);
-  animation: fogA 24s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, rgba(199, 212, 223, 0.4), rgba(199, 212, 223, 0) 72%);
+  animation: fogA 16s ease-in-out infinite alternate;
 }
 
 .fog-b {
-  width: 46%;
-  height: 92%;
+  width: 50%;
+  height: 96%;
   left: 20%;
   top: 24%;
-  background: radial-gradient(closest-side, rgba(169, 187, 203, 0.22), rgba(169, 187, 203, 0) 72%);
-  animation: fogB 30s ease-in-out infinite alternate;
+  background: radial-gradient(closest-side, rgba(169, 187, 203, 0.28), rgba(169, 187, 203, 0) 72%);
+  animation: fogB 21s ease-in-out infinite alternate;
 }
 
 .scene-grade {
@@ -260,18 +284,31 @@ body.full .screen {
 }
 
 @keyframes kenburns {
-  0% { transform: scale(1.04) translate3d(0, 0, 0); }
-  100% { transform: scale(1.11) translate3d(-1.2%, -0.9%, 0); }
+  0% { transform: scale(1.06) translate3d(2.2%, 1%, 0) rotate(-0.25deg); }
+  50% { transform: scale(1.1) translate3d(-0.3%, -0.6%, 0) rotate(0deg); }
+  100% { transform: scale(1.14) translate3d(-2.4%, 0.9%, 0) rotate(0.25deg); }
 }
 
 @keyframes fogA {
-  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.85; }
-  100% { transform: translate3d(7%, 3%, 0) scale(1.08); opacity: 1; }
+  0% { transform: translate3d(-4%, -2%, 0) scale(0.95); opacity: 0.75; }
+  50% { transform: translate3d(4%, 2%, 0) scale(1.04); opacity: 0.92; }
+  100% { transform: translate3d(11%, 5%, 0) scale(1.12); opacity: 1; }
 }
 
 @keyframes fogB {
-  0% { transform: translate3d(0, 0, 0) scale(1.04); opacity: 0.7; }
-  100% { transform: translate3d(-6%, -4%, 0) scale(1); opacity: 1; }
+  0% { transform: translate3d(4%, 3%, 0) scale(1.1); opacity: 0.6; }
+  50% { transform: translate3d(-3%, -1%, 0) scale(1.02); opacity: 0.8; }
+  100% { transform: translate3d(-10%, -4%, 0) scale(0.95); opacity: 1; }
+}
+
+@keyframes embers {
+  from { background-position: 0 0, 0 0, 0 0, 0 0; }
+  to { background-position: 240px -200px, -310px -260px, 180px -160px, 360px -300px; }
+}
+
+@keyframes emberPulse {
+  from { opacity: 0.42; }
+  to { opacity: 0.72; }
 }
 
 /* ================= Home layout ================= */
@@ -726,6 +763,7 @@ body.instant .reveal {
 
 @media (prefers-reduced-motion: reduce) {
   .scene-img,
+  .scene::before,
   .fog-a,
   .fog-b {
     animation: none;
