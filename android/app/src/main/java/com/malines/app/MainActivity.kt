@@ -65,6 +65,9 @@ class MainActivity : ComponentActivity() {
         setContent {
             MalinesTheme(vm.presentationState) {
                 val theme = LocalMlnTheme.current
+                LaunchedEffect(vm.introOverlay != null) {
+                    music.setSuspended(vm.introOverlay != null)
+                }
                 LaunchedEffect(theme.musicFile?.absolutePath, theme.musicVolume, theme.musicLoop) {
                     music.setTrack(theme.musicFile, theme.musicVolume, theme.musicLoop)
                 }

@@ -16,6 +16,7 @@ class MusicController(context: Context) {
     private var player: MediaPlayer? = null
     private var enabled = true
     private var resumed = false
+    private var suspended = false
     private var currentPath: String? = null
     private var usingBuiltin = false
     private var volume = 0.62f
@@ -23,7 +24,23 @@ class MusicController(context: Context) {
 
     fun setEnabled(value: Boolean) {
         enabled = value
-        if (enabled && resumed) start() else pausePlayer()
+        if (enabled && resumed && !suspended) start() else pausePlayer()
+    }
+
+    /**
+     * Intro playback owns the screen while it is visible. Suspend the theme
+     * soundtrack during that time so it never plays over the intro, then start
+     * it from the beginning once the intro ends or is skipped.
+     */
+    fun setSuspended(value: Boolean) {
+        if (suspended == value) return
+        suspended = value
+        if (suspended) {
+            pausePlayer()
+        } else if (enabled && resumed) {
+            seekToStart()
+            start()
+        }
     }
 
     fun setTrack(file: File?, trackVolume: Float = 0.62f, trackLooping: Boolean = true) {
@@ -35,12 +52,12 @@ class MusicController(context: Context) {
         releasePlayer()
         currentPath = path
         usingBuiltin = path == null
-        if (resumed && enabled) start()
+        if (resumed && enabled && !suspended) start()
     }
 
     fun resume() {
         resumed = true
-        if (enabled) start()
+        if (enabled && !suspended) start()
     }
 
     fun pause() {
@@ -97,6 +114,17 @@ class MusicController(context: Context) {
             if (!p.isPlaying) p.start()
         } catch (error: Exception) {
             Log.w(TAG, "Unable to start music", error)
+        }
+    }
+
+    private fun seekToStart() {
+        try {
+            player?.let { p ->
+                if (p.isPlaying) p.pause()
+                p.seekTo(0)
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "Unable to rewind music", error)
         }
     }
 
