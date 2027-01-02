@@ -810,9 +810,16 @@ private fun LivociaWorldCanvas(
                 val sy = h * s
                 val unit = px1 / ((sx + sy) * 0.5f)
 
+                // Normalised geometry uses 0..1 map space, while the viewport is
+                // centred on (0.5, 0.5). Offset the origin by half the scaled map
+                // so polygons share the exact same projection as ports, capitals
+                // and hit-testing.
+                val originX = cx - sx * 0.5f
+                val originY = cy - sy * 0.5f
+
                 // Soft shadow under the landmasses for depth.
                 withTransform({
-                    translate(cx + px1 * 1.4f, cy + px1 * 2.4f)
+                    translate(originX + px1 * 1.4f, originY + px1 * 2.4f)
                     scale(sx, sy, pivot = Offset.Zero)
                 }) {
                     geometry.ownerPaths.values.forEach { path ->
@@ -821,7 +828,7 @@ private fun LivociaWorldCanvas(
                 }
 
                 withTransform({
-                    translate(cx, cy)
+                    translate(originX, originY)
                     scale(sx, sy, pivot = Offset.Zero)
                 }) {
                     geometry.ownerPaths.forEach { (ownerId, path) ->
