@@ -652,8 +652,16 @@ private fun LivociaWorldCanvas(
     val capitalPoints = remember(map) {
         val byId = map.provinces.associateBy { it.id }
         map.owners.values.mapNotNull { owner ->
-            val capital = byId[owner.capitalId] ?: return@mapNotNull null
-            Triple(capital.lon, capital.lat, owner.id)
+            if (owner.capitalCoord.size >= 2) {
+                Triple(
+                    owner.capitalCoord[0].toFloat(),
+                    owner.capitalCoord[1].toFloat(),
+                    owner.id,
+                )
+            } else {
+                val capital = byId[owner.capitalId] ?: return@mapNotNull null
+                Triple(capital.lon, capital.lat, owner.id)
+            }
         }
     }
 

@@ -197,24 +197,32 @@ data class LivociaOwner(
     val rulerName: String = "",
     val capitalId: String = "",
     val capitalName: String = "",
+    val capitalCoord: List<Double> = emptyList(),
     val provinceCount: Int = 0,
     val ownerType: String = "npc",
     val claimedBy: String = "",
 ) {
     companion object {
-        fun parse(o: JSONObject): LivociaOwner = LivociaOwner(
-            id = o.str("id"),
-            name = o.str("name"),
-            nameAr = o.str("nameAr"),
-            color = o.str("color"),
-            flag = o.str("flag"),
-            rulerName = o.str("rulerName"),
-            capitalId = o.str("capitalId"),
-            capitalName = o.str("capitalName"),
-            provinceCount = o.optInt("provinceCount", 0),
-            ownerType = o.str("ownerType", "npc").ifBlank { "npc" },
-            claimedBy = o.str("claimedBy"),
-        )
+        fun parse(o: JSONObject): LivociaOwner {
+            val coord = o.arr("capitalCoord")
+            val capitalCoord = if (coord != null && coord.length() >= 2) {
+                listOf(coord.optDouble(0, 0.0), coord.optDouble(1, 0.0))
+            } else emptyList()
+            return LivociaOwner(
+                id = o.str("id"),
+                name = o.str("name"),
+                nameAr = o.str("nameAr"),
+                color = o.str("color"),
+                flag = o.str("flag"),
+                rulerName = o.str("rulerName"),
+                capitalId = o.str("capitalId"),
+                capitalName = o.str("capitalName"),
+                capitalCoord = capitalCoord,
+                provinceCount = o.optInt("provinceCount", 0),
+                ownerType = o.str("ownerType", "npc").ifBlank { "npc" },
+                claimedBy = o.str("claimedBy"),
+            )
+        }
     }
 }
 

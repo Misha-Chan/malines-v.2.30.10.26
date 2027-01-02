@@ -664,17 +664,40 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
         if (server.isLivociaServer) {
             val packId = packServerId(server)
             if (!packStore.isInstalled(packId)) {
-                packServer = server
-                packDownload = PackDownloadState(
-                    serverId = packId,
-                    serverName = server.name,
-                    promptVisible = true,
-                    destination = packStore.destinationFor(packId).absolutePath,
-                )
+                promptPackDownload(server, packId)
                 return
             }
+            val apiBase = server.connection.api.trim()
+            if (apiBase.isBlank()) {
+                enterServer(server)
+                return
+            }
+            val authToken = token
+            viewModelScope.launch {
+                val manifest = withContext(Dispatchers.IO) {
+                    runCatching { api.getJson(apiBase, "pack/manifest", authToken) }.getOrNull()
+                }
+                val remoteVersion = manifest?.optString("version", "").orEmpty()
+                val installedVersion = packStore.installedVersion(packId)
+                if (remoteVersion.isNotBlank() && remoteVersion != installedVersion) {
+                    if (activeServer == null) promptPackDownload(server, packId)
+                    return@launch
+                }
+                if (activeServer == null && packDownload == null) enterServer(server)
+            }
+            return
         }
         enterServer(server)
+    }
+
+    private fun promptPackDownload(server: ServerInfo, packId: String) {
+        packServer = server
+        packDownload = PackDownloadState(
+            serverId = packId,
+            serverName = server.name,
+            promptVisible = true,
+            destination = packStore.destinationFor(packId).absolutePath,
+        )
     }
 
     fun declinePackDownload() {

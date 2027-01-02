@@ -64,6 +64,12 @@ class LivociaPackStore(context: Context) {
             File(dir, "map/provinces-poly.json").isFile
     }
 
+    fun installedVersion(serverId: String): String {
+        val marker = File(destinationFor(serverId), ".complete")
+        if (!marker.isFile) return ""
+        return runCatching { JSONObject(marker.readText()).optString("version", "") }.getOrDefault("")
+    }
+
     fun file(serverId: String, relative: String): File? {
         val dir = destinationFor(serverId)
         val target = File(dir, relative.trimStart('/'))
