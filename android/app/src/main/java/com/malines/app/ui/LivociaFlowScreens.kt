@@ -753,22 +753,40 @@ private fun rememberCountriesCache(list: List<LivociaCountry>) {
     CountryCache.countries = list
 }
 
+private fun packFileStamp(file: File): String =
+    "${file.absolutePath}:${file.length()}:${file.lastModified()}"
+
 @Composable
 fun rememberPackMap(vm: MalinesViewModel): LivociaWorldMap? {
     val context = LocalContext.current
     val serverId = "ms.livocia.server"
-    val state by produceState<LivociaWorldMap?>(initialValue = PackMapCache.map, key1 = vm.activeServer?.id, key2 = vm.lastServer?.id) {
-        if (PackMapCache.map != null) {
-            value = PackMapCache.map
-            return@produceState
-        }
+    val initial = run {
+        val candidates = listOfNotNull(
+            packMapFile(context, serverId),
+            vm.packDownload?.destination?.let { File(it, "map/provinces.json") },
+        )
+        val file = candidates.firstOrNull { it.isFile } ?: return@run null
+        val stamp = packFileStamp(file)
+        PackMapCache.map.takeIf { PackMapCache.stamp == stamp }
+    }
+    val state by produceState<LivociaWorldMap?>(
+        initialValue = initial,
+        key1 = vm.activeServer?.id,
+        key2 = vm.lastServer?.id,
+        key3 = vm.packDownload?.done,
+    ) {
         value = withContext(Dispatchers.IO) {
             val candidates = listOfNotNull(
                 packMapFile(context, serverId),
                 vm.packDownload?.destination?.let { File(it, "map/provinces.json") },
             )
             val file = candidates.firstOrNull { it.isFile } ?: return@withContext null
-            runCatching { LivociaWorldMap.parse(file.readText()) }.getOrNull()?.also { PackMapCache.map = it }
+            val stamp = packFileStamp(file)
+            PackMapCache.map?.takeIf { PackMapCache.stamp == stamp }?.let { return@withContext it }
+            runCatching { LivociaWorldMap.parse(file.readText()) }.getOrNull()?.also {
+                PackMapCache.map = it
+                PackMapCache.stamp = stamp
+            }
         }
     }
     return state
@@ -776,22 +794,22 @@ fun rememberPackMap(vm: MalinesViewModel): LivociaWorldMap? {
 
 private object PackMapCache {
     @Volatile var map: LivociaWorldMap? = null
+    @Volatile var stamp: String = ""
 }
 
 @Composable
 fun rememberPackGeometry(vm: MalinesViewModel, map: LivociaWorldMap?): LivociaGeometry? {
     val context = LocalContext.current
     val serverId = "ms.livocia.server"
+    val initial = run {
+        if (map == null) return@run null
+        val file = packFile(context, serverId, "map/provinces-poly.json") ?: return@run null
+        PackGeometryCache.geometry.takeIf { PackGeometryCache.stamp == packFileStamp(file) }
+    }
     val state by produceState<LivociaGeometry?>(
-        initialValue = PackGeometryCache.geometry,
-        key1 = map,
-        key2 = vm.activeServer?.id,
-        key3 = vm.lastServer?.id,
+        initialValue = initial,
+        keys = arrayOf(map, vm.activeServer?.id, vm.lastServer?.id, vm.packDownload?.done),
     ) {
-        if (PackGeometryCache.geometry != null) {
-            value = PackGeometryCache.geometry
-            return@produceState
-        }
         if (map == null) {
             value = null
             return@produceState
@@ -799,6 +817,8 @@ fun rememberPackGeometry(vm: MalinesViewModel, map: LivociaWorldMap?): LivociaGe
         value = withContext(Dispatchers.IO) {
             val file = packFile(context, serverId, "map/provinces-poly.json")
                 ?: return@withContext null
+            val stamp = packFileStamp(file)
+            PackGeometryCache.geometry?.takeIf { PackGeometryCache.stamp == stamp }?.let { return@withContext it }
             val ownerByProvince = HashMap<String, String>(map.provinces.size)
             map.provinces.forEach { province ->
                 if (!province.isSea && province.ownerId.isNotBlank()) {
@@ -808,7 +828,10 @@ fun rememberPackGeometry(vm: MalinesViewModel, map: LivociaWorldMap?): LivociaGe
             runCatching { LivociaGeometry.parse(file.readText(), ownerByProvince) }
                 .getOrNull()
                 ?.takeIf { it.provincePaths.isNotEmpty() }
-                ?.also { PackGeometryCache.geometry = it }
+                ?.also {
+                    PackGeometryCache.geometry = it
+                    PackGeometryCache.stamp = stamp
+                }
         }
     }
     return state
@@ -816,6 +839,7 @@ fun rememberPackGeometry(vm: MalinesViewModel, map: LivociaWorldMap?): LivociaGe
 
 private object PackGeometryCache {
     @Volatile var geometry: LivociaGeometry? = null
+    @Volatile var stamp: String = ""
 }
 
 fun packFile(context: Context, serverId: String, relative: String): File? {

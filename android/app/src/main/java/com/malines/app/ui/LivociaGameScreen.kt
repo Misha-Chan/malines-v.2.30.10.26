@@ -203,6 +203,7 @@ private fun LivociaGame(vm: MalinesViewModel, session: GameSession, liv: Livocia
                 LivociaWorldCanvas(
                     map = map,
                     geometry = geometry,
+                    countries = liv.countries,
                     myOwnerId = country?.id,
                     myCapital = country?.capitalCoord,
                     highlightProvinceId = cardProvinceId,
@@ -627,6 +628,7 @@ private fun SettingsToggleRow(label: String, value: Boolean, onToggle: () -> Uni
 private fun LivociaWorldCanvas(
     map: LivociaWorldMap,
     geometry: LivociaGeometry?,
+    countries: List<LivociaCountry> = emptyList(),
     myOwnerId: String?,
     myCapital: List<Double>?,
     highlightProvinceId: String?,
@@ -649,7 +651,19 @@ private fun LivociaWorldCanvas(
     scaleState.value = scale
     panState.value = pan
 
-    val capitalPoints = remember(map) {
+    val capitalPoints = remember(map, countries) {
+        // Live server countries are the source of truth for capitals, so a
+        // server-side capital correction reaches every client immediately
+        // without waiting for a local pack download.
+        val live = countries.mapNotNull { country ->
+            if (country.capitalCoord.size < 2) return@mapNotNull null
+            Triple(
+                country.capitalCoord[0].toFloat(),
+                country.capitalCoord[1].toFloat(),
+                country.id,
+            )
+        }
+        if (live.isNotEmpty()) return@remember live
         val byId = map.provinces.associateBy { it.id }
         map.owners.values.mapNotNull { owner ->
             if (owner.capitalCoord.size >= 2) {
