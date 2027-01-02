@@ -639,7 +639,9 @@ private fun LivociaWorldCanvas(
     var pan by remember { mutableStateOf(Offset.Zero) }
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val minScale = 1.35f
-    val maxScale = 5.5f
+    // Deep zoom for selecting small provinces by touch: 3x the old limit.
+    val maxScale = 16.5f
+    val zoomStep = 1.5f
     val pulse by rememberInfiniteTransition(label = "province-pulse").animateFloat(
         initialValue = 0.45f,
         targetValue = 1f,
@@ -1003,7 +1005,7 @@ private fun LivociaWorldCanvas(
         ) {
             LivociaCompass()
             MapZoomButton("+") {
-                val ns = (scaleState.value * 1.25f).coerceAtMost(maxScale)
+                val ns = (scaleState.value * zoomStep).coerceAtMost(maxScale)
                 scaleState.value = ns
                 val clamped = clampPan(panState.value, ns, viewport)
                 panState.value = clamped
@@ -1011,7 +1013,7 @@ private fun LivociaWorldCanvas(
                 pan = clamped
             }
             MapZoomButton("−") {
-                val ns = (scaleState.value / 1.25f).coerceAtLeast(minScale)
+                val ns = (scaleState.value / zoomStep).coerceAtLeast(minScale)
                 scaleState.value = ns
                 val clamped = clampPan(panState.value, ns, viewport)
                 panState.value = clamped
