@@ -50,6 +50,7 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
     private var pendingToken: String = ""
     private var pendingEmail: String = ""
     private var presentationGeneration = 0L
+    private var introShownForEntry = false
 
     var screen by mutableStateOf(Screen.Welcome)
         private set
@@ -223,8 +224,7 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun dismissIntro() {
-        val current = introOverlay ?: return
-        prefs.markIntroSeen(current.serverId, current.signature)
+        if (introOverlay == null) return
         introOverlay = null
     }
 
@@ -834,6 +834,7 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
         activeServer = server
         actionReceipts = emptyList()
         presentationGeneration += 1
+        introShownForEntry = false
         presentationState = ResolvedPresentation.origens()
         introOverlay = null
         gameSessionState = GameSessionState(loading = true)
@@ -847,6 +848,8 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
         gameSessionState = GameSessionState()
         actionReceipts = emptyList()
         presentationGeneration += 1
+        introShownForEntry = false
+        introOverlay = null
         presentationState = ResolvedPresentation.origens()
         introOverlay = null
         screen = Screen.Home
@@ -973,7 +976,10 @@ class MalinesViewModel(app: Application) : AndroidViewModel(app) {
         val file = intro.asset.takeIf { it.isNotBlank() }?.let { resolved.file(it) }
         if (intro.asset.isNotBlank() && file == null && intro.title.isBlank()) return
         val signature = "${resolved.spec.id}:${resolved.spec.version}:${intro.asset}:${intro.title}"
-        if (prefs.introSeen(server.id) == signature) return
+        // The intro is an opening ceremony: show it every time a server is opened,
+        // but never twice during the same server entry (e.g. after picking a country).
+        if (introShownForEntry) return
+        introShownForEntry = true
         introOverlay = IntroOverlayState(
             serverId = server.id,
             signature = signature,

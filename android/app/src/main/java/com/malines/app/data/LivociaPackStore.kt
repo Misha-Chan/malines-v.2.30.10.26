@@ -59,7 +59,9 @@ class LivociaPackStore(context: Context) {
 
     fun isInstalled(serverId: String): Boolean {
         val dir = destinationFor(serverId)
-        return File(dir, ".complete").isFile && File(dir, "map/provinces.json").isFile
+        return File(dir, ".complete").isFile &&
+            File(dir, "map/provinces.json").isFile &&
+            File(dir, "map/provinces-poly.json").isFile
     }
 
     fun file(serverId: String, relative: String): File? {

@@ -113,11 +113,21 @@ class ServerContentStore(context: Context) {
             appContext.getExternalFilesDir(null),
             appContext.filesDir,
         )
+        val expectedHash = spec.sha256.trim().lowercase()
+        fun valid(file: File): Boolean {
+            if (!file.isFile || file.length() <= 0L) return false
+            if (spec.size > 0L && file.length() != spec.size) return false
+            if (expectedHash.length == 64) {
+                val actual = runCatching { sha256Hex(file.readBytes()) }.getOrNull() ?: return false
+                if (actual != expectedHash) return false
+            }
+            return true
+        }
         for (root in roots) {
             val file = File(root, "Android/data/com.malines.app/data_server/$serverId/$relative")
-            if (file.isFile && file.length() > 0L) return file
+            if (valid(file)) return file
             val alt = File(root, "data_server/$serverId/$relative")
-            if (alt.isFile && alt.length() > 0L) return alt
+            if (valid(alt)) return alt
         }
         return null
     }

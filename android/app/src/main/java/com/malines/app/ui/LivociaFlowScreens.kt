@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -363,6 +364,7 @@ fun LivociaCountrySelection(vm: MalinesViewModel) {
             it.nameAr.contains(query.trim()) || it.rulerDefault.contains(query.trim(), ignoreCase = true)
     }
     val packMap = rememberPackMap(vm)
+    val packGeometry = rememberPackGeometry(vm, packMap)
 
     SceneBackground(modifier = Modifier.fillMaxSize(), darken = 0.62f, leftScrim = false) {
         Column(
@@ -599,26 +601,76 @@ fun LivociaCountrySelection(vm: MalinesViewModel) {
                                     return Offset(x, y)
                                 }
                                 if (map != null) {
-                                    map.provinces.forEach { prov ->
-                                        val color = if (prov.ownerId == selected.id) {
-                                            parseHexColor(selected.color, MlnColors.Gold)
-                                        } else if (prov.isSea) {
-                                            Color(0xFF10283A)
-                                        } else {
-                                            parseHexColor(map.ownerColor(prov.ownerId), Color(0xFF33506A)).copy(alpha = 0.72f)
+                                    drawRect(
+                                        brush = Brush.linearGradient(
+                                            listOf(Color(0xFF0E2A3F), Color(0xFF071926), Color(0xFF040E18)),
+                                            start = Offset(0f, 0f),
+                                            end = Offset(w, h),
+                                        ),
+                                    )
+                                    // Latitude/longitude guide
+                                    for (lon in -180..180 step 30) {
+                                        val x = (lon + 180f) / 360f * w
+                                        drawLine(Color(0x12FFFFFF), Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
+                                    }
+                                    for (lat in -60..60 step 30) {
+                                        val y = (90f - lat) / 180f * h
+                                        drawLine(Color(0x12FFFFFF), Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                                    }
+                                    if (packGeometry != null) {
+                                        withTransform({
+                                            scale(w, h, pivot = Offset.Zero)
+                                        }) {
+                                            val unit = 1.4f / minOf(w, h)
+                                            packGeometry.ownerPaths.forEach { (ownerId, path) ->
+                                                if (ownerId == selected.id) return@forEach
+                                                val base = parseHexColor(map.ownerColor(ownerId), Color(0xFF33506A))
+                                                drawPath(path, base.copy(alpha = 0.42f))
+                                                drawPath(
+                                                    path,
+                                                    Color(0x55040B12),
+                                                    style = androidx.compose.ui.graphics.drawscope.Stroke(unit),
+                                                )
+                                            }
+                                            val selectedColor = parseHexColor(selected.color, MlnColors.Gold)
+                                            // Soft glow around the selected nation.
+                                            packGeometry.ownerPaths[selected.id]?.let { path ->
+                                                drawPath(
+                                                    path,
+                                                    selectedColor.copy(alpha = 0.35f),
+                                                    style = androidx.compose.ui.graphics.drawscope.Stroke(unit * 3.2f),
+                                                )
+                                                drawPath(path, selectedColor)
+                                                drawPath(
+                                                    path,
+                                                    MlnColors.GoldHi,
+                                                    style = androidx.compose.ui.graphics.drawscope.Stroke(unit * 1.2f),
+                                                )
+                                            }
                                         }
-                                        val pos = project(prov.lon, prov.lat)
-                                        drawCircle(
-                                            color = color,
-                                            radius = if (prov.ownerId == selected.id) 3.4f else 1.9f,
-                                            center = pos,
-                                        )
+                                    } else {
+                                        map.provinces.forEach { prov ->
+                                            val color = if (prov.ownerId == selected.id) {
+                                                parseHexColor(selected.color, MlnColors.Gold)
+                                            } else if (prov.isSea) {
+                                                Color(0xFF10283A)
+                                            } else {
+                                                parseHexColor(map.ownerColor(prov.ownerId), Color(0xFF33506A)).copy(alpha = 0.72f)
+                                            }
+                                            val pos = project(prov.lon, prov.lat)
+                                            drawCircle(
+                                                color = color,
+                                                radius = if (prov.ownerId == selected.id) 3.4f else 1.9f,
+                                                center = pos,
+                                            )
+                                        }
                                     }
                                     // Capital marker
                                     if (selected.capitalCoord.size >= 2) {
                                         val cap = project(selected.capitalCoord[0].toFloat(), selected.capitalCoord[1].toFloat())
-                                        drawCircle(Color.White, radius = 4.5f, center = cap)
-                                        drawCircle(MlnColors.GoldHi, radius = 2.5f, center = cap)
+                                        drawCircle(Color(0x66000000), radius = 6.5f, center = cap)
+                                        drawCircle(MlnColors.GoldHi, radius = 4.5f, center = cap)
+                                        drawCircle(Color.White, radius = 2.1f, center = cap)
                                     }
                                 } else {
                                     // Fallback: plot country capitals from the loaded countries list
@@ -726,15 +778,58 @@ private object PackMapCache {
     @Volatile var map: LivociaWorldMap? = null
 }
 
-fun packMapFile(context: Context, serverId: String): File? {
+@Composable
+fun rememberPackGeometry(vm: MalinesViewModel, map: LivociaWorldMap?): LivociaGeometry? {
+    val context = LocalContext.current
+    val serverId = "ms.livocia.server"
+    val state by produceState<LivociaGeometry?>(
+        initialValue = PackGeometryCache.geometry,
+        key1 = map,
+        key2 = vm.activeServer?.id,
+        key3 = vm.lastServer?.id,
+    ) {
+        if (PackGeometryCache.geometry != null) {
+            value = PackGeometryCache.geometry
+            return@produceState
+        }
+        if (map == null) {
+            value = null
+            return@produceState
+        }
+        value = withContext(Dispatchers.IO) {
+            val file = packFile(context, serverId, "map/provinces-poly.json")
+                ?: return@withContext null
+            val ownerByProvince = HashMap<String, String>(map.provinces.size)
+            map.provinces.forEach { province ->
+                if (!province.isSea && province.ownerId.isNotBlank()) {
+                    ownerByProvince[province.id] = province.ownerId
+                }
+            }
+            runCatching { LivociaGeometry.parse(file.readText(), ownerByProvince) }
+                .getOrNull()
+                ?.takeIf { it.provincePaths.isNotEmpty() }
+                ?.also { PackGeometryCache.geometry = it }
+        }
+    }
+    return state
+}
+
+private object PackGeometryCache {
+    @Volatile var geometry: LivociaGeometry? = null
+}
+
+fun packFile(context: Context, serverId: String, relative: String): File? {
     val root = android.os.Environment.getExternalStorageDirectory()
     val candidates = listOf(
-        File(root, "Android/data/com.malines.app/data_server/$serverId/map/provinces.json"),
-        File(context.getExternalFilesDir(null), "data_server/$serverId/map/provinces.json"),
-        File(context.filesDir, "data_server/$serverId/map/provinces.json"),
+        File(root, "Android/data/com.malines.app/data_server/$serverId/$relative"),
+        File(context.getExternalFilesDir(null), "data_server/$serverId/$relative"),
+        File(context.filesDir, "data_server/$serverId/$relative"),
     )
     return candidates.firstOrNull { it.isFile }
 }
+
+fun packMapFile(context: Context, serverId: String): File? =
+    packFile(context, serverId, "map/provinces.json")
 
 fun parseHexColor(raw: String, fallback: Color): Color {
     val text = raw.trim().removePrefix("#")

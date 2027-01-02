@@ -4,6 +4,11 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.BatteryManager
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +39,16 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.Business
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.rounded.Groups
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Storefront
+import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -53,7 +68,10 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
@@ -68,6 +86,9 @@ import com.malines.app.data.*
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 private val LIVOCIA_SECTIONS = listOf(
@@ -82,6 +103,19 @@ private val LIVOCIA_SECTIONS = listOf(
     "commerce" to "Commerce",
     "characters" to "Character",
 )
+
+private fun sectionIcon(id: String) = when (id) {
+    "map" -> Icons.Rounded.Public
+    "messages" -> Icons.Rounded.Chat
+    "companies" -> Icons.Rounded.Business
+    "management" -> Icons.Rounded.AccountBalance
+    "statements" -> Icons.Rounded.Campaign
+    "army" -> Icons.Rounded.Shield
+    "innovations" -> Icons.Rounded.Lightbulb
+    "intelligence" -> Icons.Rounded.Visibility
+    "commerce" -> Icons.Rounded.Storefront
+    else -> Icons.Rounded.Groups
+}
 
 @Composable
 fun LivociaGameHost(vm: MalinesViewModel) {
@@ -131,6 +165,7 @@ private fun LivociaGame(vm: MalinesViewModel, session: GameSession, liv: Livocia
     var battery by remember { mutableIntStateOf(-1) }
     var networkLabel by remember { mutableStateOf("Online") }
     val map = rememberPackMap(vm)
+    val geometry = rememberPackGeometry(vm, map)
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -153,12 +188,22 @@ private fun LivociaGame(vm: MalinesViewModel, session: GameSession, liv: Livocia
     val gameDate = session.world.time.take(10).ifBlank { "1900-01-01" }
     val country = liv.country
 
-    Box(Modifier.fillMaxSize().background(Color(0xFF07141F))) {
-        /* Map layer */
-        Box(Modifier.fillMaxSize().padding(top = 46.dp, bottom = 54.dp)) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF050B12), Color(0xFF0A1A27), Color(0xFF04080D)),
+                ),
+            ),
+    ) {
+        /* Full-screen map layer */
+        Box(Modifier.fillMaxSize()) {
             if (map != null) {
                 LivociaWorldCanvas(
                     map = map,
+                    geometry = geometry,
+                    myOwnerId = country?.id,
                     myCapital = country?.capitalCoord,
                     highlightProvinceId = cardProvinceId,
                     modifier = Modifier.fillMaxSize(),
@@ -176,90 +221,201 @@ private fun LivociaGame(vm: MalinesViewModel, session: GameSession, liv: Livocia
             }
         }
 
-        /* HUD top bar */
+        /* Floating HUD top bar */
         Row(
             modifier = Modifier
+                .align(Alignment.TopCenter)
                 .fillMaxWidth()
-                .height(46.dp)
-                .background(Brush.horizontalGradient(listOf(Color(0xF2071420), Color(0xE6122436), Color(0xF2071420))))
-                .border(1.dp, MlnColors.Gold.copy(alpha = 0.25f))
+                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .height(48.dp)
+                .clip(RoundedCornerShape(16.dp))
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(Color(0xF20A121B), Color(0xF2142433), Color(0xF20A121B)),
+                    ),
+                )
+                .border(1.dp, MlnColors.Gold.copy(alpha = 0.34f), RoundedCornerShape(16.dp))
                 .padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            RoundIconButton(
+            HudIconButton(
                 icon = Icons.Rounded.Settings,
                 contentDescription = "Settings",
                 onClick = { showSettings = true },
-                size = 32.dp,
             )
-            RoundIconButton(
+            HudIconButton(
                 icon = if (vm.audioEnabled) Icons.Rounded.VolumeUp else Icons.Rounded.VolumeOff,
                 contentDescription = "Sound",
                 onClick = { vm.toggleMusic() },
-                size = 32.dp,
             )
-            HudPill("${country?.flag ?: ""} ${country?.name ?: "—"}")
-            HudPill("${liv.onlinePlayers}/${liv.maxPlayers} players")
-            HudPill("Battery ${if (battery >= 0) "$battery%" else "—"}")
-            HudPill("Net: $networkLabel")
-            Spacer(Modifier.weight(1f))
-            if (liv.activeBattles.isNotEmpty()) {
+            if (country != null) {
                 Row(
                     modifier = Modifier
-                        .clip(RoundedCornerShape(7.dp))
-                        .background(MlnColors.Red.copy(alpha = 0.85f))
-                        .clickable { battleId = liv.activeBattles.first().id }
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(MlnColors.Gold.copy(alpha = 0.10f))
+                        .border(1.dp, MlnColors.Gold.copy(alpha = 0.36f), RoundedCornerShape(10.dp))
+                        .padding(horizontal = 9.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("● LIVE BATTLE", color = Color.White, fontFamily = CapsFont, fontSize = 8.sp, fontWeight = FontWeight.Bold)
+                    Text(country.flag.ifBlank { "🏳" }, fontSize = 15.sp)
+                    Spacer(Modifier.width(7.dp))
+                    Column {
+                        Text(
+                            text = country.name.ifBlank { "—" },
+                            color = MlnColors.GoldHi,
+                            fontFamily = CapsFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.5.sp,
+                            letterSpacing = 0.6.sp,
+                            maxLines = 1,
+                        )
+                        Text(
+                            text = "RULER · ${country.rulerLabel}",
+                            color = MlnColors.InkDim,
+                            fontFamily = CapsFont,
+                            fontSize = 7.5.sp,
+                            letterSpacing = 0.4.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
             }
-            Text(
-                text = gameDate,
-                color = MlnColors.GoldHi,
-                fontFamily = CapsFont,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 10.sp,
-                letterSpacing = 0.8.sp,
-            )
-            val liveClock = remember(clock, session.world.ratio) { formatGameClock(gameDate, session.world.ratio) }
-            Text(liveClock, color = MlnColors.InkSoft, fontFamily = QuoteFont, fontSize = 10.5.sp)
+            Spacer(Modifier.weight(1f))
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                HudStatusChip(
+                    dotColor = MlnColors.Green,
+                    text = "${liv.onlinePlayers}/${liv.maxPlayers} online",
+                )
+                HudStatusChip(
+                    dotColor = when {
+                        battery < 0 -> MlnColors.InkDim
+                        battery <= 20 -> MlnColors.Red
+                        battery <= 45 -> MlnColors.Amber
+                        else -> MlnColors.Green
+                    },
+                    text = if (battery >= 0) "$battery%" else "—",
+                )
+                HudStatusChip(
+                    dotColor = when {
+                        networkLabel.contains("good", true) -> MlnColors.Green
+                        networkLabel.contains("Weak", true) -> MlnColors.Amber
+                        networkLabel.contains("Offline", true) -> MlnColors.Red
+                        else -> MlnColors.InkDim
+                    },
+                    text = networkLabel,
+                )
+                if (liv.activeBattles.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(MlnColors.Red.copy(alpha = 0.9f))
+                            .border(1.dp, MlnColors.GoldHi.copy(alpha = 0.4f), RoundedCornerShape(8.dp))
+                            .clickable { battleId = liv.activeBattles.first().id }
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(Color.White),
+                        )
+                        Spacer(Modifier.width(5.dp))
+                        Text(
+                            "LIVE BATTLE",
+                            color = Color.White,
+                            fontFamily = CapsFont,
+                            fontSize = 7.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.6.sp,
+                        )
+                    }
+                }
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = gameDate,
+                    color = MlnColors.GoldHi,
+                    fontFamily = CapsFont,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    letterSpacing = 0.8.sp,
+                )
+                val liveClock = remember(clock, session.world.ratio) { formatGameClock(gameDate, session.world.ratio) }
+                Text(liveClock, color = MlnColors.InkDim, fontFamily = QuoteFont, fontSize = 9.sp)
+            }
         }
 
-        /* Bottom navigation */
-        Row(
+        /* Floating bottom navigation dock */
+        Box(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .height(54.dp)
-                .background(Brush.horizontalGradient(listOf(Color(0xF2071420), Color(0xEE132738), Color(0xF2071420))))
-                .border(1.dp, MlnColors.Gold.copy(alpha = 0.3f))
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp),
+                .padding(horizontal = 10.dp, vertical = 8.dp),
         ) {
-            LIVOCIA_SECTIONS.forEach { (id, label) ->
-                val active = section == id
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(if (active) MlnColors.Gold.copy(alpha = 0.85f) else MlnColors.Panel.copy(alpha = 0.7f))
-                        .border(1.dp, if (active) MlnColors.GoldHi else MlnColors.Line, RoundedCornerShape(8.dp))
-                        .clickable { section = id }
-                        .padding(horizontal = 9.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = label,
-                        color = if (active) MlnColors.OnAccent else MlnColors.Ink,
-                        fontFamily = CapsFont,
-                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
-                        fontSize = 8.5.sp,
-                        letterSpacing = 0.4.sp,
-                        maxLines = 1,
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xF70A121B), Color(0xF7152636), Color(0xF70A121B)),
+                        ),
                     )
+                    .border(1.dp, MlnColors.Gold.copy(alpha = 0.34f), RoundedCornerShape(18.dp))
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                LIVOCIA_SECTIONS.forEach { (id, label) ->
+                    val active = section == id
+                    val itemShape = RoundedCornerShape(12.dp)
+                    Column(
+                        modifier = Modifier
+                            .clip(itemShape)
+                            .background(
+                                if (active) {
+                                    Brush.verticalGradient(listOf(MlnColors.GoldHi, MlnColors.Gold))
+                                } else {
+                                    Brush.verticalGradient(
+                                        listOf(Color(0x18FFFFFF), Color(0x06FFFFFF)),
+                                    )
+                                },
+                            )
+                            .border(
+                                1.dp,
+                                if (active) MlnColors.GoldHi.copy(alpha = 0.85f) else Color(0x14FFFFFF),
+                                itemShape,
+                            )
+                            .clickable { section = id }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Icon(
+                            imageVector = sectionIcon(id),
+                            contentDescription = null,
+                            tint = if (active) MlnColors.OnAccent else MlnColors.InkSoft,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            text = label,
+                            color = if (active) MlnColors.OnAccent else MlnColors.Ink,
+                            fontFamily = CapsFont,
+                            fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = 8.sp,
+                            letterSpacing = 0.3.sp,
+                            maxLines = 1,
+                        )
+                    }
                 }
             }
         }
@@ -334,12 +490,65 @@ private fun LivociaGame(vm: MalinesViewModel, session: GameSession, liv: Livocia
 }
 
 @Composable
+private fun HudIconButton(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    contentDescription: String,
+    onClick: () -> Unit,
+) {
+    Box(
+        modifier = Modifier
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.verticalGradient(listOf(Color(0xFF1A2B3A), Color(0xFF0D1822))),
+            )
+            .border(1.dp, MlnColors.Gold.copy(alpha = 0.42f), CircleShape)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            tint = MlnColors.GoldHi,
+            modifier = Modifier.size(16.dp),
+        )
+    }
+}
+
+@Composable
+private fun HudStatusChip(dotColor: Color, text: String) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(Color(0x99203040).copy(alpha = 0.55f))
+            .border(1.dp, MlnColors.LineSoft, RoundedCornerShape(8.dp))
+            .padding(horizontal = 7.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier
+                .size(5.dp)
+                .clip(CircleShape)
+                .background(dotColor),
+        )
+        Spacer(Modifier.width(5.dp))
+        Text(
+            text = text,
+            color = MlnColors.Ink,
+            fontFamily = CapsFont,
+            fontSize = 8.sp,
+            maxLines = 1,
+        )
+    }
+}
+
+@Composable
 private fun HudPill(text: String) {
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
+            .clip(RoundedCornerShape(8.dp))
             .background(MlnColors.Panel.copy(alpha = 0.72f))
-            .border(1.dp, MlnColors.LineSoft, RoundedCornerShape(6.dp))
+            .border(1.dp, MlnColors.LineSoft, RoundedCornerShape(8.dp))
             .padding(horizontal = 7.dp, vertical = 3.dp),
     ) {
         Text(text, color = MlnColors.Ink, fontFamily = CapsFont, fontSize = 8.5.sp, maxLines = 1)
@@ -366,8 +575,7 @@ private fun readNetwork(context: Context): String = runCatching {
 
 private fun formatGameClock(gameDate: String, ratio: Int): String {
     val day = gameDate.takeLast(2).toIntOrNull() ?: 1
-    val minutesIntoDay = ((day * 1440) % 1440) / 1
-    return "· Day $day · 6 mo/real day"
+    return "Day $day · 1900"
 }
 
 /* ===================== Settings ===================== */
@@ -418,6 +626,8 @@ private fun SettingsToggleRow(label: String, value: Boolean, onToggle: () -> Uni
 @Composable
 private fun LivociaWorldCanvas(
     map: LivociaWorldMap,
+    geometry: LivociaGeometry?,
+    myOwnerId: String?,
     myCapital: List<Double>?,
     highlightProvinceId: String?,
     onProvinceTap: (String) -> Unit,
@@ -428,20 +638,22 @@ private fun LivociaWorldCanvas(
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     val minScale = 1.35f
     val maxScale = 5.5f
+    val pulse by rememberInfiniteTransition(label = "province-pulse").animateFloat(
+        initialValue = 0.45f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+        label = "pulse",
+    )
+    val scaleState = remember { mutableStateOf(scale) }
+    val panState = remember { mutableStateOf(pan) }
+    scaleState.value = scale
+    panState.value = pan
 
-    // Initial center on player capital when possible.
-    var centeredUsually by remember { mutableStateOf(false) }
-    LaunchedEffect(viewport, myCapital?.getOrNull(0), myCapital?.getOrNull(1)) {
-        if (!centeredUsually && viewport.width > 0 && viewport.height > 0 &&
-            myCapital != null && myCapital.size >= 2
-        ) {
-            val nx = ((myCapital[0] + 180.0) / 360.0).toFloat()
-            val ny = ((90.0 - myCapital[1]) / 180.0).toFloat()
-            pan = Offset(
-                -(nx - 0.5f) * viewport.width * scale,
-                -(ny - 0.5f) * viewport.height * scale,
-            )
-            centeredUsually = true
+    val capitalPoints = remember(map) {
+        val byId = map.provinces.associateBy { it.id }
+        map.owners.values.mapNotNull { owner ->
+            val capital = byId[owner.capitalId] ?: return@mapNotNull null
+            Triple(capital.lon, capital.lat, owner.id)
         }
     }
 
@@ -451,10 +663,42 @@ private fun LivociaWorldCanvas(
         return Offset(value.x.coerceIn(-maxX, maxX), value.y.coerceIn(-maxY, maxY))
     }
 
-    val scaleState = remember { mutableStateOf(scale) }
-    val panState = remember { mutableStateOf(pan) }
-    scaleState.value = scale
-    panState.value = pan
+    fun applyCenter(targetScale: Float) {
+        val s = targetScale.coerceIn(minScale, maxScale)
+        val cap = myCapital
+        if (viewport.width > 0 && viewport.height > 0 && cap != null && cap.size >= 2) {
+            val nx = ((cap[0] + 180.0) / 360.0).toFloat()
+            val ny = ((90.0 - cap[1]) / 180.0).toFloat()
+            val targetPan = clampPan(
+                Offset(
+                    -(nx - 0.5f) * viewport.width * s,
+                    -(ny - 0.5f) * viewport.height * s,
+                ),
+                s,
+                viewport,
+            )
+            scale = s
+            pan = targetPan
+            scaleState.value = s
+            panState.value = targetPan
+        } else {
+            scale = s
+            pan = Offset.Zero
+            scaleState.value = s
+            panState.value = Offset.Zero
+        }
+    }
+
+    // Initial center on the player's capital once the viewport and country are known.
+    var centeredOnce by remember { mutableStateOf(false) }
+    LaunchedEffect(viewport, myCapital?.getOrNull(0), myCapital?.getOrNull(1)) {
+        if (!centeredOnce && viewport.width > 0 && viewport.height > 0 &&
+            myCapital != null && myCapital.size >= 2
+        ) {
+            centeredOnce = true
+            applyCenter(scale)
+        }
+    }
 
     Box(modifier = modifier.clip(RoundedCornerShape(0.dp))) {
         Canvas(
@@ -479,7 +723,7 @@ private fun LivociaWorldCanvas(
                         pan = clamped
                     }
                 }
-                .pointerInput(map.provinces.size) {
+                .pointerInput(map.provinces.size, geometry) {
                     detectTapGestures { tap ->
                         val s = scaleState.value
                         val p = panState.value
@@ -487,6 +731,11 @@ private fun LivociaWorldCanvas(
                         val h = size.height.toFloat().coerceAtLeast(1f)
                         val nx = ((tap.x - w / 2f - p.x) / (w * s)) + 0.5f
                         val ny = ((tap.y - h / 2f - p.y) / (h * s)) + 0.5f
+                        val polygonHit = geometry?.hitTest(nx, ny)
+                        if (polygonHit != null) {
+                            onProvinceTap(polygonHit)
+                            return@detectTapGestures
+                        }
                         val lon = nx * 360f - 180f
                         val lat = 90f - ny * 180f
                         val degPerPxX = 360f / (w * s)
@@ -506,7 +755,7 @@ private fun LivociaWorldCanvas(
                                 best = prov.id
                             }
                         }
-                        if (best != null && bestDist <= 16f * 16f) onProvinceTap(best!!)
+                        if (best != null && bestDist <= 18f * 18f) onProvinceTap(best!!)
                     }
                 },
         ) {
@@ -514,86 +763,339 @@ private fun LivociaWorldCanvas(
             val h = size.height
             val s = scale
             val p = pan
-            drawRect(Color(0xFF0A1B2B))
-            // subtle ocean gradient bands
+            val density = this.density
+            val px1 = 1.dp.toPx()
+
+            // Deep ocean with a soft studio light.
             drawRect(
-                brush = Brush.verticalGradient(listOf(Color(0xFF0C2134), Color(0xFF07131F))),
-                size = Size(w, h),
+                brush = Brush.linearGradient(
+                    colors = listOf(Color(0xFF0B2B40), Color(0xFF071C2B), Color(0xFF03101A)),
+                    start = Offset(0f, 0f),
+                    end = Offset(w, h),
+                ),
             )
-            // graticule
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color(0x30469ABD), Color.Transparent),
+                    center = Offset(w * 0.58f, h * 0.40f),
+                    radius = maxOf(w, h) * 0.72f,
+                ),
+            )
+
+            // Graticule
             for (lon in -180..180 step 30) {
                 val x = ((lon + 180f) / 360f - 0.5f) * w * s + w / 2f + p.x
-                drawLine(Color(0x14FFFFFF), Offset(x, 0f), Offset(x, h), strokeWidth = 1f)
+                if (x > -2f && x < w + 2f) {
+                    drawLine(Color(0x16BFE4F4), Offset(x, 0f), Offset(x, h), strokeWidth = px1 * 0.7f)
+                }
             }
             for (lat in -60..60 step 30) {
                 val y = ((90f - lat) / 180f - 0.5f) * h * s + h / 2f + p.y
-                drawLine(Color(0x14FFFFFF), Offset(0f, y), Offset(w, y), strokeWidth = 1f)
+                if (y > -2f && y < h + 2f) {
+                    drawLine(Color(0x16BFE4F4), Offset(0f, y), Offset(w, y), strokeWidth = px1 * 0.7f)
+                }
             }
-            val radius = (2.4f * (s / 2.1f)).coerceIn(1.6f, 5f)
+            // Equator
+            run {
+                val y = (0.5f - 0.5f) * h * s + h / 2f + p.y
+                if (y > -2f && y < h + 2f) {
+                    drawLine(Color(0x2CE9C77E), Offset(0f, y), Offset(w, y), strokeWidth = px1 * 0.8f)
+                }
+            }
+
+            if (geometry != null) {
+                val cx = w / 2f + p.x
+                val cy = h / 2f + p.y
+                val sx = w * s
+                val sy = h * s
+                val unit = px1 / ((sx + sy) * 0.5f)
+
+                // Soft shadow under the landmasses for depth.
+                withTransform({
+                    translate(cx + px1 * 1.4f, cy + px1 * 2.4f)
+                    scale(sx, sy, pivot = Offset.Zero)
+                }) {
+                    geometry.ownerPaths.values.forEach { path ->
+                        drawPath(path, Color(0x7301050A))
+                    }
+                }
+
+                withTransform({
+                    translate(cx, cy)
+                    scale(sx, sy, pivot = Offset.Zero)
+                }) {
+                    geometry.ownerPaths.forEach { (ownerId, path) ->
+                        val base = parseHexColor(map.ownerColor(ownerId), Color(0xFF4E6A80))
+                        val fill = if (ownerId.isNotBlank() && ownerId == myOwnerId) {
+                            lerp(base, Color(0xFFF3E3BE), 0.18f)
+                        } else {
+                            lerp(base, Color(0xFF0A1620), 0.14f)
+                        }
+                        drawPath(path, fill)
+                    }
+                    geometry.ownerPaths.forEach { (ownerId, path) ->
+                        val mine = ownerId.isNotBlank() && ownerId == myOwnerId
+                        drawPath(
+                            path,
+                            if (mine) MlnColors.GoldHi.copy(alpha = 0.62f) else Color(0x7A030A11),
+                            style = Stroke(width = if (mine) unit * 1.7f else unit * 0.9f),
+                        )
+                    }
+                    highlightProvinceId?.let { id ->
+                        geometry.provincePaths[id]?.let { path ->
+                            drawPath(path, Color.White.copy(alpha = 0.10f + 0.12f * pulse))
+                            drawPath(
+                                path,
+                                MlnColors.Gold.copy(alpha = 0.25f + 0.30f * pulse),
+                                style = Stroke(width = unit * 7f),
+                            )
+                            drawPath(path, MlnColors.GoldHi, style = Stroke(width = unit * 2.2f))
+                        }
+                    }
+                }
+            } else {
+                // Fallback until the polygon pack is loaded: layered province dots.
+                val baseR = (2.2f * density * (s / 2.1f)).coerceIn(1.4f * density, 5.2f * density)
+                map.provinces.forEach { prov ->
+                    if (prov.isSea) return@forEach
+                    val x = ((prov.lon + 180f) / 360f - 0.5f) * w * s + w / 2f + p.x
+                    val y = ((90f - prov.lat) / 180f - 0.5f) * h * s + h / 2f + p.y
+                    if (x < -8f || x > w + 8f || y < -8f || y > h + 8f) return@forEach
+                    val ownerColor = parseHexColor(map.ownerColor(prov.ownerId), Color(0xFF3D5A73))
+                    val fill = if (prov.ownerId.isNotBlank() && prov.ownerId == myOwnerId) {
+                        lerp(ownerColor, Color(0xFFF3E3BE), 0.18f)
+                    } else {
+                        lerp(ownerColor, Color(0xFF0A1620), 0.12f)
+                    }
+                    drawCircle(Color(0x5501050A), radius = baseR * 1.8f, center = Offset(x + 1.5f * density, y + 2.2f * density))
+                    drawCircle(Color(0xFF22384A), radius = baseR * 1.42f, center = Offset(x, y))
+                    drawCircle(fill, radius = baseR * 0.95f, center = Offset(x, y))
+                    if (prov.id == highlightProvinceId) {
+                        drawCircle(Color.White, radius = baseR * 1.7f, center = Offset(x, y), style = Stroke(2.2f * density))
+                        drawCircle(
+                            MlnColors.Gold.copy(alpha = 0.25f + 0.45f * pulse),
+                            radius = baseR * 2.4f,
+                            center = Offset(x, y),
+                            style = Stroke(1.4f * density),
+                        )
+                    }
+                }
+            }
+
+            // Coastal port medallions
+            val portR = (1.15f * density * (0.75f + s * 0.18f)).coerceIn(1.0f * density, 2.3f * density)
             map.provinces.forEach { prov ->
-                if (prov.isSea) return@forEach
+                if (prov.isSea || !prov.coastal) return@forEach
                 val x = ((prov.lon + 180f) / 360f - 0.5f) * w * s + w / 2f + p.x
                 val y = ((90f - prov.lat) / 180f - 0.5f) * h * s + h / 2f + p.y
-                if (x < -8f || x > w + 8f || y < -8f || y > h + 8f) return@forEach
-                val ownerColor = map.ownerColor(prov.ownerId)
-                val base = parseHexColor(ownerColor, Color(0xFF3D5A73))
-                val col = if (prov.ownerId.isBlank()) Color(0xFF2A3F52) else base.copy(alpha = 0.92f)
-                drawCircle(col, radius = radius, center = Offset(x, y))
-                if (prov.id == highlightProvinceId) {
-                    drawCircle(Color.White, radius = radius + 4f, center = Offset(x, y), style = Stroke(2f))
-                }
-                // Port icons on coastal land provinces
-                if (prov.coastal) {
-                    val anchor = Offset(x - radius * 0.2f, y - radius * 1.5f)
-                    drawLine(Color(0xFFF2D48A), Offset(anchor.x, anchor.y), Offset(anchor.x, anchor.y + radius * 1.2f), strokeWidth = 1.4f)
-                    drawLine(Color(0xFFF2D48A), Offset(anchor.x - radius * 0.6f, anchor.y + radius * 0.35f), Offset(anchor.x + radius * 0.6f, anchor.y + radius * 0.35f), strokeWidth = 1.4f)
+                if (x < -6f || x > w + 6f || y < -6f || y > h + 6f) return@forEach
+                val pos = Offset(x, y)
+                drawCircle(Color(0xCC061019), radius = portR * 1.55f, center = pos)
+                drawCircle(Color(0xFFE9C77E), radius = portR * 0.76f, center = pos)
+                if (s >= 2.6f) {
+                    val mast = portR * 0.52f
+                    drawLine(
+                        Color(0xFF0A1219),
+                        Offset(pos.x, pos.y - mast),
+                        Offset(pos.x, pos.y + mast),
+                        strokeWidth = portR * 0.24f,
+                    )
+                    drawLine(
+                        Color(0xFF0A1219),
+                        Offset(pos.x - mast * 0.8f, pos.y - mast * 0.15f),
+                        Offset(pos.x + mast * 0.8f, pos.y - mast * 0.15f),
+                        strokeWidth = portR * 0.22f,
+                    )
                 }
             }
-            // capital star
+
+            // Other nations' capitals
+            val capR = 1.55f * density * (0.82f + s * 0.09f)
+            capitalPoints.forEach { (lon, lat, ownerId) ->
+                if (ownerId == myOwnerId) return@forEach
+                val x = ((lon + 180f) / 360f - 0.5f) * w * s + w / 2f + p.x
+                val y = ((90f - lat) / 180f - 0.5f) * h * s + h / 2f + p.y
+                if (x < -6f || x > w + 6f || y < -6f || y > h + 6f) return@forEach
+                val pos = Offset(x, y)
+                drawCircle(Color(0xCC050C12), radius = capR * 2f, center = pos)
+                drawCircle(Color(0xFFEADFC8), radius = capR * 0.78f, center = pos)
+            }
+
+            // Player capital star
             if (myCapital != null && myCapital.size >= 2) {
                 val x = ((myCapital[0].toFloat() + 180f) / 360f - 0.5f) * w * s + w / 2f + p.x
                 val y = ((90f - myCapital[1].toFloat()) / 180f - 0.5f) * h * s + h / 2f + p.y
-                drawCircle(Color.White, radius = 6f, center = Offset(x, y))
-                drawCircle(MlnColors.GoldHi, radius = 3.5f, center = Offset(x, y))
+                if (x > -24f && x < w + 24f && y > -24f && y < h + 24f) {
+                    val pos = Offset(x, y)
+                    val starR = 7.2f * density
+                    drawCircle(
+                        MlnColors.Gold.copy(alpha = 0.18f + 0.10f * pulse),
+                        radius = starR * 2.1f,
+                        center = pos,
+                    )
+                    val star = Path()
+                    for (i in 0 until 10) {
+                        val angle = -PI / 2 + i * PI / 5
+                        val radius = if (i % 2 == 0) starR else starR * 0.44f
+                        val px = pos.x + cos(angle).toFloat() * radius
+                        val py = pos.y + sin(angle).toFloat() * radius
+                        if (i == 0) star.moveTo(px, py) else star.lineTo(px, py)
+                    }
+                    star.close()
+                    drawPath(star, Color(0xCC050B12))
+                    drawPath(star, MlnColors.GoldHi)
+                    drawPath(star, Color(0xCC050B12), style = Stroke(width = px1 * 0.8f))
+                }
             }
+
+            // Soft vignette over the whole plate.
+            drawRect(
+                brush = Brush.radialGradient(
+                    colors = listOf(Color.Transparent, Color(0x7A02080E)),
+                    center = Offset(w / 2f, h / 2f),
+                    radius = maxOf(w, h) * 0.72f,
+                ),
+            )
+            // Thin chart frame
+            val inset = 6.dp.toPx()
+            drawRect(
+                color = Color(0x33E9C77E),
+                topLeft = Offset(inset, inset),
+                size = Size((w - inset * 2).coerceAtLeast(0f), (h - inset * 2).coerceAtLeast(0f)),
+                style = Stroke(px1 * 0.8f),
+            )
         }
-        // Map controls hint + zoom buttons
+
+        // Compass + zoom controls
         Column(
-            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.align(Alignment.CenterEnd).padding(end = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
+            LivociaCompass()
             MapZoomButton("+") {
-                val ns = (scale * 1.25f).coerceAtMost(maxScale)
+                val ns = (scaleState.value * 1.25f).coerceAtMost(maxScale)
+                scaleState.value = ns
+                val clamped = clampPan(panState.value, ns, viewport)
+                panState.value = clamped
                 scale = ns
-                pan = clampPan(pan, ns, viewport)
+                pan = clamped
             }
             MapZoomButton("−") {
-                val ns = (scale / 1.25f).coerceAtLeast(minScale)
+                val ns = (scaleState.value / 1.25f).coerceAtLeast(minScale)
+                scaleState.value = ns
+                val clamped = clampPan(panState.value, ns, viewport)
+                panState.value = clamped
                 scale = ns
-                pan = clampPan(pan, ns, viewport)
+                pan = clamped
+            }
+            MapZoomButton("◎", fontSize = 15) {
+                applyCenter(2.4f)
             }
         }
+
+        // Map legend
+        Row(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 14.dp, bottom = 84.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xB30A141D))
+                .border(1.dp, MlnColors.Gold.copy(alpha = 0.22f), RoundedCornerShape(10.dp))
+                .padding(horizontal = 10.dp, vertical = 5.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(5.dp).clip(CircleShape).background(Color(0xFFE9C77E)))
+            Spacer(Modifier.width(5.dp))
+            Text("PORTS", color = MlnColors.Gold, fontFamily = CapsFont, fontSize = 7.5.sp, letterSpacing = 0.6.sp)
+            Spacer(Modifier.width(10.dp))
+            Text(
+                "DRAG TO PAN · PINCH TO ZOOM · TAP A PROVINCE",
+                color = MlnColors.InkSoft.copy(alpha = 0.9f),
+                fontFamily = CapsFont,
+                fontSize = 7.5.sp,
+                letterSpacing = 0.4.sp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun LivociaCompass() {
+    Box(
+        modifier = Modifier
+            .size(46.dp)
+            .clip(CircleShape)
+            .background(
+                Brush.radialGradient(listOf(Color(0xF01A2C3D), Color(0xF008121B))),
+            )
+            .border(1.dp, MlnColors.Gold.copy(alpha = 0.48f), CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(36.dp)) {
+            val c = Offset(size.width / 2f, size.height / 2f)
+            val r = minOf(size.width, size.height) / 2f
+            drawLine(Color(0x33E9C77E), Offset(c.x, c.y - r), Offset(c.x, c.y + r), strokeWidth = 1f)
+            drawLine(Color(0x33E9C77E), Offset(c.x - r, c.y), Offset(c.x + r, c.y), strokeWidth = 1f)
+            val north = Path().apply {
+                moveTo(c.x, c.y - r * 0.9f)
+                lineTo(c.x - r * 0.22f, c.y)
+                lineTo(c.x + r * 0.22f, c.y)
+                close()
+            }
+            drawPath(north, MlnColors.GoldHi)
+            val south = Path().apply {
+                moveTo(c.x, c.y + r * 0.9f)
+                lineTo(c.x - r * 0.22f, c.y)
+                lineTo(c.x + r * 0.22f, c.y)
+                close()
+            }
+            drawPath(south, Color(0x997FA8C9))
+            val east = Path().apply {
+                moveTo(c.x + r * 0.65f, c.y)
+                lineTo(c.x, c.y - r * 0.15f)
+                lineTo(c.x, c.y + r * 0.15f)
+                close()
+            }
+            drawPath(east, Color(0x99E9C77E))
+            val west = Path().apply {
+                moveTo(c.x - r * 0.65f, c.y)
+                lineTo(c.x, c.y - r * 0.15f)
+                lineTo(c.x, c.y + r * 0.15f)
+                close()
+            }
+            drawPath(west, Color(0x99E9C77E))
+            drawCircle(MlnColors.GoldDeep, radius = 1.5f, center = c)
+        }
         Text(
-            text = "Drag to pan · pinch to zoom · tap a province",
-            color = MlnColors.InkSoft.copy(alpha = 0.8f),
-            fontSize = 10.sp,
-            modifier = Modifier.align(Alignment.BottomStart).padding(10.dp),
+            "N",
+            color = MlnColors.GoldHi,
+            fontFamily = CapsFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 7.sp,
+            modifier = Modifier.align(Alignment.TopCenter).padding(top = 1.dp),
         )
     }
 }
 
 @Composable
-private fun MapZoomButton(label: String, onClick: () -> Unit) {
+private fun MapZoomButton(label: String, fontSize: Int = 18, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
     Box(
         modifier = Modifier
-            .size(34.dp)
-            .clip(CircleShape)
-            .background(MlnColors.Panel.copy(alpha = 0.85f))
-            .border(1.dp, MlnColors.Gold.copy(alpha = 0.55f), CircleShape)
+            .size(36.dp)
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color(0xF21B2D3F), Color(0xF209131D))))
+            .border(1.dp, MlnColors.Gold.copy(alpha = 0.52f), shape)
             .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, color = MlnColors.GoldHi, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Text(
+            label,
+            color = MlnColors.GoldHi,
+            fontSize = fontSize.sp,
+            fontWeight = FontWeight.Bold,
+        )
     }
 }
 
@@ -616,6 +1118,9 @@ private fun ProvinceCard(
     val relation = data?.obj("relation")
     val ownerId = owner?.str("id").orEmpty()
     val isSelf = owner?.bool("isSelf") == true
+    val provinceName = if (loading) "Loading…" else card?.str("nameAr").orEmpty().ifBlank {
+        card?.str("name").orEmpty().ifBlank { provinceId }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -623,70 +1128,252 @@ private fun ProvinceCard(
         contentAlignment = Alignment.CenterEnd,
     ) {
         GlassPanel(
-            modifier = Modifier.width(340.dp).padding(end = 10.dp).heightIn(max = 540.dp),
-            corner = 16.dp,
-            borderColor = MlnColors.Gold.copy(alpha = 0.45f),
+            modifier = Modifier.width(352.dp).padding(end = 10.dp).heightIn(max = 560.dp),
+            corner = 18.dp,
+            borderColor = MlnColors.Gold.copy(alpha = 0.50f),
+            background = Brush.verticalGradient(
+                listOf(Color(0xF214202D), Color(0xF6080F17), Color(0xF4050A10)),
+            ),
         ) {
-            Column(Modifier.padding(14.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(
+                Modifier.padding(16.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = if (loading) "Loading…" else (card?.str("nameAr").orEmpty().ifBlank { card?.str("name").orEmpty().ifBlank { provinceId } }),
-                        color = MlnColors.GoldHi,
-                        fontFamily = CapsFont,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 17.sp,
-                        modifier = Modifier.weight(1f),
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(38.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                Brush.verticalGradient(listOf(MlnColors.GoldHi, MlnColors.Gold)),
+                            )
+                            .border(1.dp, MlnColors.GoldHi.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Public,
+                            contentDescription = null,
+                            tint = MlnColors.OnAccent,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = provinceName,
+                            color = MlnColors.GoldHi,
+                            fontFamily = CapsFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 17.sp,
+                            letterSpacing = 0.5.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            text = "PROVINCE DOSSIER · ${provinceId.uppercase()}",
+                            color = MlnColors.InkDim,
+                            fontFamily = CapsFont,
+                            fontSize = 7.5.sp,
+                            letterSpacing = 1.1.sp,
+                        )
+                    }
                     GhostButton("Close", onClick = onDismiss, height = 30.dp, fontSize = 8.5.sp)
                 }
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color.Transparent, MlnColors.Gold.copy(alpha = 0.55f), Color.Transparent),
+                            ),
+                        ),
+                )
                 if (loading) {
                     LoadingState("Opening the province dossier…")
                 } else if (card != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(owner?.str("flag").orEmpty().ifBlank { "🏳" }, fontSize = 26.sp)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(Color(0x66FFFFFF).copy(alpha = 0.06f))
+                            .border(1.dp, MlnColors.LineSoft, RoundedCornerShape(12.dp))
+                            .padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .clip(CircleShape)
+                                .background(MlnColors.Gold.copy(alpha = 0.12f))
+                                .border(1.dp, MlnColors.Gold.copy(alpha = 0.42f), CircleShape),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(owner?.str("flag").orEmpty().ifBlank { "🏳" }, fontSize = 23.sp)
+                        }
                         Column(Modifier.weight(1f)) {
-                            Text(owner?.str("name").orEmpty(), color = MlnColors.Gold, fontFamily = CapsFont, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                            Text(
+                                text = owner?.str("name").orEmpty(),
+                                color = MlnColors.GoldHi,
+                                fontFamily = CapsFont,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp,
+                            )
                             if (owner?.str("nameAr").orEmpty().isNotBlank()) {
-                                Text(owner?.str("nameAr").orEmpty(), color = MlnColors.InkSoft, fontFamily = QuoteFont, fontSize = 12.sp)
+                                Text(
+                                    text = owner?.str("nameAr").orEmpty(),
+                                    color = MlnColors.InkSoft,
+                                    fontFamily = QuoteFont,
+                                    fontSize = 12.sp,
+                                )
                             }
-                            Text("Ruler: ${owner?.str("rulerName").orEmpty().ifBlank { "—" }}", color = MlnColors.InkDim, fontSize = 10.5.sp)
+                            Text(
+                                text = "Ruler · ${owner?.str("rulerName").orEmpty().ifBlank { "—" }}",
+                                color = MlnColors.InkDim,
+                                fontFamily = CapsFont,
+                                fontSize = 9.sp,
+                            )
                         }
                     }
-                    InfoLine("Province", card.str("nameAr").ifBlank { card.str("name") })
-                    InfoLine("Terrain", "${card.str("terrain")} · ${card.str("climate")}")
-                    InfoLine("Population", card.optInt("population", 0).toString())
-                    InfoLine("Distance", "${data.optInt("distanceKm", 0)} km from your capital")
-                    InfoLine("Relation", "${relation?.str("status").orEmpty().ifBlank { "peace" }} · ${relation?.optInt("relation", 0)}")
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        DossierTile("Terrain", card.str("terrain").ifBlank { "—" }, Modifier.weight(1f))
+                        DossierTile("Climate", card.str("climate").ifBlank { "—" }, Modifier.weight(1f))
+                    }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                        DossierTile("Population", card.optInt("population", 0).toString(), Modifier.weight(1f))
+                        DossierTile("Distance", "${data.optInt("distanceKm", 0)} km", Modifier.weight(1f))
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(MlnColors.Gold.copy(alpha = 0.07f))
+                            .border(1.dp, MlnColors.Gold.copy(alpha = 0.24f), RoundedCornerShape(10.dp))
+                            .padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    ) {
+                        Text(
+                            text = "RELATION",
+                            color = MlnColors.Gold,
+                            fontFamily = CapsFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 8.sp,
+                            letterSpacing = 1.sp,
+                        )
+                        Text(
+                            text = relation?.str("status").orEmpty().ifBlank { "peace" },
+                            color = MlnColors.Cream,
+                            fontFamily = CapsFont,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 10.5.sp,
+                        )
+                        Spacer(Modifier.weight(1f))
+                        Text(
+                            text = "${relation?.optInt("relation", 0)}",
+                            color = MlnColors.GoldHi,
+                            fontFamily = QuoteFont,
+                            fontSize = 13.sp,
+                        )
+                    }
                     if (!isSelf && ownerId.isNotBlank()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
-                            GhostButton("Message", onClick = { onMessage(ownerId) }, height = 32.dp, fontSize = 8.5.sp)
-                            GhostButton("Espionage", onClick = { onEspionage(ownerId) }, height = 32.dp, fontSize = 8.5.sp)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            GhostButton(
+                                "Message",
+                                onClick = { onMessage(ownerId) },
+                                modifier = Modifier.weight(1f),
+                                height = 34.dp,
+                                fontSize = 8.5.sp,
+                                icon = Icons.Rounded.Chat,
+                            )
+                            GhostButton(
+                                "Espionage",
+                                onClick = { onEspionage(ownerId) },
+                                modifier = Modifier.weight(1f),
+                                height = 34.dp,
+                                fontSize = 8.5.sp,
+                                icon = Icons.Rounded.Visibility,
+                            )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.horizontalScroll(rememberScrollState())) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
                             GhostButton("Alliance", onClick = {
                                 vm.livociaPost("diplomacy/propose", JSONObject().put("targetCountryId", ownerId).put("kind", "alliance")) { _ -> onRefresh() }
-                            }, height = 32.dp, fontSize = 8.5.sp)
+                            }, modifier = Modifier.weight(1f), height = 34.dp, fontSize = 8.5.sp)
                             GhostButton("Treaty", onClick = {
                                 vm.livociaPost("diplomacy/propose", JSONObject().put("targetCountryId", ownerId).put("kind", "treaty")) { _ -> onRefresh() }
-                            }, height = 32.dp, fontSize = 8.5.sp)
-                            GhostButton("Declare War", onClick = {
+                            }, modifier = Modifier.weight(1f), height = 34.dp, fontSize = 8.5.sp)
+                            GhostButton("War", onClick = {
                                 vm.livociaPost("diplomacy/propose", JSONObject().put("targetCountryId", ownerId).put("kind", "war").put("announced", true)) { _ -> onRefresh() }
-                            }, height = 32.dp, fontSize = 8.5.sp)
+                            }, modifier = Modifier.weight(1f), height = 34.dp, fontSize = 8.5.sp)
                         }
                         PrimaryButton(
                             text = "Plan Attack",
                             onClick = { onAttack(card.str("id").ifBlank { provinceId }) },
-                            height = 36.dp,
+                            icon = Icons.Rounded.Shield,
+                            height = 40.dp,
                             modifier = Modifier.fillMaxWidth(),
                         )
                     } else {
-                        BodyText("This is your own territory.", color = MlnColors.InkSoft, fontSize = 12.sp)
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MlnColors.Green.copy(alpha = 0.08f))
+                                .border(1.dp, MlnColors.Green.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 12.dp, vertical = 9.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Box(Modifier.size(6.dp).clip(CircleShape).background(MlnColors.Green))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                "This is your own territory.",
+                                color = MlnColors.InkSoft,
+                                fontFamily = QuoteFont,
+                                fontSize = 12.sp,
+                            )
+                        }
                     }
                 } else {
                     BodyText("Could not load this province.", color = MlnColors.Red, fontSize = 12.sp)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun DossierTile(label: String, value: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .background(Color(0x66FFFFFF).copy(alpha = 0.045f))
+            .border(1.dp, MlnColors.LineSoft, RoundedCornerShape(10.dp))
+            .padding(horizontal = 9.dp, vertical = 7.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = label.uppercase(),
+            color = MlnColors.InkDim,
+            fontFamily = CapsFont,
+            fontSize = 7.5.sp,
+            letterSpacing = 0.9.sp,
+        )
+        Text(
+            text = value,
+            color = MlnColors.Ink,
+            fontFamily = CapsFont,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 10.5.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
@@ -726,12 +1413,57 @@ private fun LivociaSectionOverlay(
             corner = 16.dp,
             borderColor = MlnColors.Gold.copy(alpha = 0.35f),
         ) {
-            Column(Modifier.fillMaxSize().padding(14.dp)) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(title.uppercase(), color = MlnColors.GoldHi, fontFamily = CapsFont, fontWeight = FontWeight.Bold, fontSize = 19.sp, letterSpacing = 1.2.sp, modifier = Modifier.weight(1f))
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                Brush.verticalGradient(listOf(MlnColors.GoldHi, MlnColors.Gold)),
+                            )
+                            .border(1.dp, MlnColors.GoldHi.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            imageVector = sectionIcon(section),
+                            contentDescription = null,
+                            tint = MlnColors.OnAccent,
+                            modifier = Modifier.size(21.dp),
+                        )
+                    }
+                    Spacer(Modifier.width(11.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            title.uppercase(),
+                            color = MlnColors.GoldHi,
+                            fontFamily = CapsFont,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 18.sp,
+                            letterSpacing = 1.2.sp,
+                        )
+                        Text(
+                            "MALINES LIVOCIA · 1900",
+                            color = MlnColors.InkDim,
+                            fontFamily = CapsFont,
+                            fontSize = 7.5.sp,
+                            letterSpacing = 1.3.sp,
+                        )
+                    }
                     GhostButton("Close", onClick = onClose, height = 32.dp, fontSize = 9.sp)
                 }
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(1.dp)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(MlnColors.Gold.copy(alpha = 0.65f), MlnColors.Gold.copy(alpha = 0.15f), Color.Transparent),
+                            ),
+                        ),
+                )
+                Spacer(Modifier.height(10.dp))
                 Box(Modifier.fillMaxSize()) {
                     when (section) {
                         "messages" -> MessagesSection(vm, liv, messageTarget)
