@@ -64,16 +64,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.malines.app.MalinesViewModel
-import com.malines.app.data.GameSession
-import com.malines.app.data.LivociaSessionData
-import com.malines.app.data.LivociaStatement
-import com.malines.app.data.LivociaWorldMap
-import com.malines.app.data.arr
-import com.malines.app.data.bool
-import com.malines.app.data.obj
-import com.malines.app.data.objects
-import com.malines.app.data.str
-import com.malines.app.data.strings
+import com.malines.app.data.*
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -439,14 +430,18 @@ private fun LivociaWorldCanvas(
     val maxScale = 5.5f
 
     // Initial center on player capital when possible.
-    LaunchedEffect(map.provinces.size, myCapital?.getOrNull(0), myCapital?.getOrNull(1)) {
-        if (viewport.width > 0 && myCapital != null && myCapital.size >= 2) {
+    var centeredUsually by remember { mutableStateOf(false) }
+    LaunchedEffect(viewport, myCapital?.getOrNull(0), myCapital?.getOrNull(1)) {
+        if (!centeredUsually && viewport.width > 0 && viewport.height > 0 &&
+            myCapital != null && myCapital.size >= 2
+        ) {
             val nx = ((myCapital[0] + 180.0) / 360.0).toFloat()
             val ny = ((90.0 - myCapital[1]) / 180.0).toFloat()
             pan = Offset(
                 -(nx - 0.5f) * viewport.width * scale,
                 -(ny - 0.5f) * viewport.height * scale,
             )
+            centeredUsually = true
         }
     }
 
@@ -494,19 +489,24 @@ private fun LivociaWorldCanvas(
                         val ny = ((tap.y - h / 2f - p.y) / (h * s)) + 0.5f
                         val lon = nx * 360f - 180f
                         val lat = 90f - ny * 180f
+                        val degPerPxX = 360f / (w * s)
+                        val degPerPxY = 180f / (h * s)
                         var best: String? = null
                         var bestDist = Float.MAX_VALUE
                         map.provinces.forEach { prov ->
                             if (prov.isSea) return@forEach
-                            val dLon = prov.lon - lon
-                            val dLat = prov.lat - lat
-                            val d = dLon * dLon + dLat * dLat
+                            var dLon = prov.lon - lon
+                            if (dLon > 180f) dLon -= 360f
+                            if (dLon < -180f) dLon += 360f
+                            val dxPx = dLon / degPerPxX
+                            val dyPx = (prov.lat - lat) / degPerPxY
+                            val d = dxPx * dxPx + dyPx * dyPx
                             if (d < bestDist) {
                                 bestDist = d
                                 best = prov.id
                             }
                         }
-                        if (best != null && bestDist < 900f) onProvinceTap(best!!)
+                        if (best != null && bestDist <= 16f * 16f) onProvinceTap(best!!)
                     }
                 },
         ) {
@@ -1480,9 +1480,20 @@ private fun IntelligenceSection(vm: MalinesViewModel, liv: LivociaSessionData, o
     var reload by remember { mutableIntStateOf(0) }
     var targetId by remember { mutableStateOf(openTarget) }
     var targetQuery by remember { mutableStateOf("") }
+    var countries by remember {
+        mutableStateOf(liv.countries.filter { it.id != liv.country?.id })
+    }
     LaunchedEffect(reload) { vm.livociaGet("intelligence") { data = it } }
+    LaunchedEffect(Unit) {
+        if (countries.isEmpty()) {
+            vm.livociaGet("countries") { payload ->
+                countries = payload?.arr("countries")?.objects().orEmpty()
+                    .map { LivociaCountry.parse(it) }
+                    .filter { it.id != liv.country?.id }
+            }
+        }
+    }
     val operations = data?.arr("operations")?.objects().orEmpty()
-    val countries = liv.countries.filter { it.id != liv.country?.id }
     val filtered = if (targetQuery.isBlank()) countries.take(40) else countries.filter {
         it.name.contains(targetQuery, true) || it.nameAr.contains(targetQuery, true)
     }.take(40)

@@ -225,7 +225,7 @@ class MalinesApi {
         val builder = Request.Builder()
             .url(url)
             .header("Accept", "application/json")
-            .header("User-Agent", "MalinesUngels/1.2.0 (Android)")
+            .header("User-Agent", "MalinesUngels/1.3.0 (Android)")
         if (token.isNotBlank()) builder.header("Authorization", "Bearer $token")
         return builder
     }

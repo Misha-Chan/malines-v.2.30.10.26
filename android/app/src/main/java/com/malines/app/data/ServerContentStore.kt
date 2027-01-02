@@ -1,6 +1,7 @@
 package com.malines.app.data
 
 import android.content.Context
+import android.os.Environment
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -102,12 +103,32 @@ class ServerContentStore(context: Context) {
         }
     }
 
+    private fun packAsset(spec: PresentationAssetSpec): File? {
+        val raw = spec.path.trim().trimStart('/')
+        if (raw.isEmpty()) return null
+        val relative = safePath(raw)
+        val serverId = "ms.livocia.server"
+        val roots = listOfNotNull(
+            Environment.getExternalStorageDirectory(),
+            appContext.getExternalFilesDir(null),
+            appContext.filesDir,
+        )
+        for (root in roots) {
+            val file = File(root, "Android/data/com.malines.app/data_server/$serverId/$relative")
+            if (file.isFile && file.length() > 0L) return file
+            val alt = File(root, "data_server/$serverId/$relative")
+            if (alt.isFile && alt.length() > 0L) return alt
+        }
+        return null
+    }
+
     suspend fun ensureAsset(
         apiBase: String,
         spec: PresentationAssetSpec,
         token: String = "",
     ): File? = withContext(Dispatchers.IO) {
         cachedAsset(spec)?.let { return@withContext it }
+        packAsset(spec)?.let { return@withContext it }
         if (spec.path.isBlank() && spec.url.isBlank()) return@withContext null
 
         val expectedHash = spec.sha256.trim().lowercase()
