@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Malines"
+rootProject.name = "Malines Ungels"
 include(":app")

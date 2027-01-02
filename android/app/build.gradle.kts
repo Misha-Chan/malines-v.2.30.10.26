@@ -1,7 +1,6 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
-    id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
@@ -14,9 +13,9 @@ android {
         minSdk = 26
         targetSdk = 36
 
-        // 1.1.6.11.25 beta
-        versionCode = 1_106_011_025
-        versionName = "1.1.6.11.25-beta"
+        // Malines Ungels 1.2.0 — server-driven presentation packs
+        versionCode = 1_130_000_000
+        versionName = "1.3.0"
 
         vectorDrawables { useSupportLibrary = true }
     }
@@ -35,7 +34,6 @@ android {
 
     buildFeatures {
         compose = true
-        buildConfig = true
     }
 
     packaging {
@@ -58,13 +56,23 @@ dependencies {
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
     implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.9.0")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     testImplementation("junit:junit:4.13.2")
+}
+
+configurations.all {
+    resolutionStrategy {
+        force("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.9.0")
+        force("androidx.savedstate:savedstate-android:1.5.0")
+        force("androidx.savedstate:savedstate-compose-android:1.5.0")
+        force("androidx.savedstate:savedstate-ktx:1.5.0")
+    }
 }
